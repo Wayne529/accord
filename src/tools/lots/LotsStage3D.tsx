@@ -147,6 +147,8 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
 
   const refs = useRef<{
     cylinderGroup: THREE.Group;
+    cylinderMats: THREE.Material[];
+    shadowMat: THREE.ShadowMaterial;
     sticks: Array<{ mesh: THREE.Mesh; baseY: number; phase: number }>;
     heroStick: THREE.Mesh;
     heroFrontMat: THREE.MeshStandardMaterial;
@@ -208,10 +210,8 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
 
     // 案台柔影接收面（位于偏下的签筒底部 y = -0.82）
     const TABLE_Y = -0.82;
-    const shadowPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(18, 18),
-      new THREE.ShadowMaterial({ opacity: 0.5 })
-    );
+    const shadowMat = new THREE.ShadowMaterial({ opacity: 0.5 });
+    const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), shadowMat);
     shadowPlane.rotation.x = -Math.PI / 2;
     shadowPlane.position.y = TABLE_Y;
     shadowPlane.receiveShadow = true;
@@ -233,6 +233,8 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
       clearcoat: 0.34,
       clearcoatRoughness: 0.46,
       envMapIntensity: 0.68,
+      transparent: true,
+      opacity: 1,
     });
 
     const innerBambooMat = new THREE.MeshStandardMaterial({
@@ -240,6 +242,8 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
       roughness: 0.88,
       metalness: 0.02,
       side: THREE.BackSide,
+      transparent: true,
+      opacity: 1,
     });
 
     const bronzeMat = new THREE.MeshStandardMaterial({
@@ -247,6 +251,8 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
       metalness: 0.86,
       roughness: 0.34,
       envMapIntensity: 0.9,
+      transparent: true,
+      opacity: 1,
     });
 
     const bodyHeight = 1.92;
@@ -290,6 +296,8 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
       map: plainStickTex,
       roughness: 0.62,
       metalness: 0.03,
+      transparent: true,
+      opacity: 1,
     });
 
     const sticks: Array<{ mesh: THREE.Mesh; baseY: number; phase: number }> = [];
@@ -336,6 +344,8 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
 
     refs.current = {
       cylinderGroup,
+      cylinderMats: [outerBambooMat, innerBambooMat, bronzeMat, plainStickMat],
+      shadowMat,
       sticks,
       heroStick,
       heroFrontMat,
@@ -394,7 +404,7 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
           });
           st.heroStick.visible = false;
         } else if (elapsed < FREEZE_AT) {
-          // 阶段 2：签筒向前微倾一倒，一根灵签从上方筒口优雅倒出、旋身上升定格
+          // 阶段 2：签筒先微倾倒出灵签，随后签筒向下沉落并彻底淡出隐藏，只留独签飞向画面中央定格
           if (!st.ejectFired) {
             st.ejectFired = true;
             st.heroStick.visible = true;
@@ -404,41 +414,49 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
           const u = (elapsed - SHAKE_END) / (FREEZE_AT - SHAKE_END);
           const ease = 1 - Math.pow(1 - u, 3);
 
-          // 签筒先微倾倒出，随后平稳归位略微后退让出主体舞台
-          const pourTilt = Math.sin(Math.min(1, u * 1.6) * Math.PI) * 0.36;
-          st.cylinderGroup.rotation.set(pourTilt, 0, Math.sin(u * Math.PI) * -0.08);
+          // 前 32% 签筒微倾一倒，后 68% 顺滑下沉并淡出至隐藏
+          const pourTilt = Math.sin(Math.min(1, u * 2.2) * Math.PI) * 0.34;
+          const fadeU = Math.max(0, (u - 0.25) / 0.75);
+          const fadeEase = fadeU * fadeU;
+          const cylOpacity = Math.max(0, 1 - fadeEase);
+
+          st.cylinderGroup.visible = cylOpacity > 0.02;
+          st.cylinderGroup.rotation.set(pourTilt, 0, Math.sin(u * Math.PI) * -0.06);
           st.cylinderGroup.position.set(
             0,
-            THREE.MathUtils.lerp(TABLE_Y, TABLE_Y - 0.14, ease),
-            THREE.MathUtils.lerp(-0.2, -0.68, ease)
+            TABLE_Y - fadeEase * 1.45,
+            -0.2 - fadeEase * 0.6
           );
+          st.cylinderMats.forEach((m) => {
+            m.opacity = cylOpacity;
+          });
+          st.shadowMat.opacity = 0.5 * cylOpacity;
           st.sticks.forEach((s) => {
             s.mesh.position.y = THREE.MathUtils.lerp(s.mesh.position.y, s.baseY, 0.2);
           });
 
-          // 英雄签轨迹：从筒口上方 (0, 0.85, 0.1) 沿弧线倒出 -> 旋身面向镜头 -> 放大定格于画面中上方 (0, 1.38, 2.35)
-          const arcY = Math.sin(u * Math.PI) * 0.72;
+          // 命中之签从筒口上方优雅倒出，飞向画面正中央 (0, 0.96, 2.55) 单独悬浮定格
+          const arcY = Math.sin(u * Math.PI) * 0.62;
           st.heroStick.position.set(
-            THREE.MathUtils.lerp(0.06, 0, ease),
-            THREE.MathUtils.lerp(0.75, 1.38, ease) + arcY,
-            THREE.MathUtils.lerp(0.1, 2.35, ease)
+            THREE.MathUtils.lerp(0.05, 0, ease),
+            THREE.MathUtils.lerp(0.68, 0.96, ease) + arcY,
+            THREE.MathUtils.lerp(0.1, 2.55, ease)
           );
-          // 从微倾姿态顺滑旋正面向镜头，带一点古典微斜张力
           st.heroStick.rotation.set(
-            THREE.MathUtils.lerp(0.45, -0.06, ease),
-            THREE.MathUtils.lerp(Math.PI * 2, 0.04, ease),
-            THREE.MathUtils.lerp(-0.22, -0.04, ease)
+            THREE.MathUtils.lerp(0.42, -0.05, ease),
+            THREE.MathUtils.lerp(Math.PI * 2, 0.03, ease),
+            THREE.MathUtils.lerp(-0.2, -0.03, ease)
           );
-          const sc = THREE.MathUtils.lerp(0.42, 1.0, ease);
+          const sc = THREE.MathUtils.lerp(0.42, 1.04, ease);
           st.heroStick.scale.set(sc, sc, sc);
         } else {
-          // 阶段 3：灵签定格特写停留，随后弹出抽签结果
+          // 阶段 3：签筒完全隐退，整屏仅留这一根命中灵签独自悬浮定格特写
           st.frozen = true;
-          st.cylinderGroup.rotation.set(0, 0, 0);
-          st.cylinderGroup.position.set(0, TABLE_Y - 0.14, -0.68);
-          st.heroStick.position.set(0, 1.38 + Math.sin(now * 0.002) * 0.025, 2.35);
-          st.heroStick.rotation.set(-0.06, Math.sin(now * 0.0014) * 0.05, -0.04);
-          st.heroStick.scale.set(1, 1, 1);
+          st.cylinderGroup.visible = false;
+          st.shadowMat.opacity = 0;
+          st.heroStick.position.set(0, 0.96 + Math.sin(now * 0.002) * 0.028, 2.55);
+          st.heroStick.rotation.set(-0.05, Math.sin(now * 0.0014) * 0.06, -0.03);
+          st.heroStick.scale.set(1.04, 1.04, 1.04);
 
           if (!st.settledFired && elapsed >= POPUP_AT) {
             st.settledFired = true;
@@ -447,9 +465,9 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
           }
         }
       } else if (st && st.frozen && st.heroStick.visible) {
-        // 结果弹出后，背景定格的灵签保持极其克制的微光悬浮呼吸
-        st.heroStick.position.y = 1.38 + Math.sin(now * 0.002) * 0.025;
-        st.heroStick.rotation.y = Math.sin(now * 0.0014) * 0.05;
+        // 结果弹出后或收起看签时，独签保持纯粹微光悬浮呼吸
+        st.heroStick.position.y = 0.96 + Math.sin(now * 0.002) * 0.028;
+        st.heroStick.rotation.y = Math.sin(now * 0.0014) * 0.06;
         keyLight.intensity = 46 + Math.sin(now * 0.0015) * 2.0;
       } else {
         keyLight.intensity = 46 + Math.sin(now * 0.0014) * 2.0;
@@ -493,6 +511,13 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
     st.heroFrontMat.map = nextTex;
     st.heroFrontMat.needsUpdate = true;
 
+    st.cylinderGroup.visible = true;
+    st.cylinderGroup.position.set(0, -0.82, -0.2);
+    st.cylinderGroup.rotation.set(0, 0, 0);
+    st.cylinderMats.forEach((m) => {
+      m.opacity = 1;
+    });
+    st.shadowMat.opacity = 0.5;
     st.heroStick.visible = false;
     st.frozen = false;
     st.ejectFired = false;
