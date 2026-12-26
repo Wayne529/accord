@@ -652,3 +652,101 @@ export function createCoinEdgeBump(): THREE.CanvasTexture {
   tex.wrapT = THREE.ClampToEdgeWrapping;
   return tex;
 }
+
+/** 生成老竹签筒纹理（温润黄褐老竹纤维 + 竹节暗环 + 细微包浆凹凸） */
+export function createAgedBambooTextures(): {
+  map: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+  roughnessMap: THREE.CanvasTexture;
+} {
+  const size = 512;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const ctx = colorCanvas.getContext('2d')!;
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d')!;
+
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d')!;
+
+  const colorImg = ctx.createImageData(size, size);
+  const bumpImg = bCtx.createImageData(size, size);
+  const roughImg = rCtx.createImageData(size, size);
+
+  for (let y = 0; y < size; y++) {
+    const ny = y / size;
+    // 竹节环位置（约 0.34 和 0.72 处两道细微古竹节）
+    const node1 = Math.exp(-Math.pow((ny - 0.34) / 0.016, 2));
+    const node2 = Math.exp(-Math.pow((ny - 0.72) / 0.016, 2));
+    const nodeRing = Math.max(node1, node2);
+    // 筒口与筒底岁月包浆略暗
+    const endPatina = 1 - Math.pow(Math.abs(ny - 0.5) * 2, 3.2) * 0.24;
+
+    for (let x = 0; x < size; x++) {
+      const nx = x / size;
+      // 纵向细腻竹纤维丝
+      const fiber =
+        Math.sin(nx * 180 + Math.sin(ny * 8) * 0.4) * 0.14 +
+        Math.sin(nx * 410) * 0.08 +
+        (pseudoNoise(x * 0.9, y * 0.06) - 0.5) * 0.14;
+      const fleck = pseudoNoise(x * 0.5, y * 0.18) > 0.96 ? -0.18 : 0;
+
+      const t = Math.min(1, Math.max(0, 0.52 + fiber + fleck - nodeRing * 0.32));
+
+      // 沉稳古寺老竹色：深蜜褐 -> 暖古棕
+      const r = Math.min(255, Math.max(0, Math.round((86 + t * 76) * endPatina)));
+      const g = Math.min(255, Math.max(0, Math.round((56 + t * 52) * endPatina)));
+      const b = Math.min(255, Math.max(0, Math.round((30 + t * 28) * endPatina)));
+
+      const idx = (y * size + x) * 4;
+      colorImg.data[idx] = r;
+      colorImg.data[idx + 1] = g;
+      colorImg.data[idx + 2] = b;
+      colorImg.data[idx + 3] = 255;
+
+      // 竹节微凸 + 纤维微纹
+      const bv = Math.round(
+        Math.min(255, Math.max(0, (0.48 + fiber * 0.45 + nodeRing * 0.42) * 255))
+      );
+      bumpImg.data[idx] = bv;
+      bumpImg.data[idx + 1] = bv;
+      bumpImg.data[idx + 2] = bv;
+      bumpImg.data[idx + 3] = 255;
+
+      // 表面包浆微润(0.45)，竹节凹槽略哑(0.75)
+      const rv = Math.round(
+        Math.min(255, Math.max(0, (0.52 - fiber * 0.12 + nodeRing * 0.22) * 255))
+      );
+      roughImg.data[idx] = rv;
+      roughImg.data[idx + 1] = rv;
+      roughImg.data[idx + 2] = rv;
+      roughImg.data[idx + 3] = 255;
+    }
+  }
+
+  ctx.putImageData(colorImg, 0, 0);
+  bCtx.putImageData(bumpImg, 0, 0);
+  rCtx.putImageData(roughImg, 0, 0);
+
+  const map = new THREE.CanvasTexture(colorCanvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = THREE.RepeatWrapping;
+  map.anisotropy = 4;
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.anisotropy = 4;
+
+  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  roughnessMap.wrapS = THREE.RepeatWrapping;
+  roughnessMap.anisotropy = 4;
+
+  return { map, bumpMap, roughnessMap };
+}
+

@@ -107,3 +107,40 @@ export function playCoinLandSound(enabled: boolean) {
     osc.stop(now + offset + 0.15);
   });
 }
+
+/** 摇签筒竹签清脆碰撞声（多声部短促木竹敲击） */
+export function playBambooShakeSound(enabled: boolean) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  const hits = [
+    { t: 0.02, f: 920, g: 0.16 },
+    { t: 0.08, f: 1180, g: 0.12 },
+    { t: 0.14, f: 840, g: 0.18 },
+    { t: 0.23, f: 1050, g: 0.15 },
+    { t: 0.30, f: 1290, g: 0.11 },
+    { t: 0.39, f: 880, g: 0.17 },
+    { t: 0.48, f: 1140, g: 0.14 },
+    { t: 0.57, f: 960, g: 0.16 },
+    { t: 0.68, f: 1220, g: 0.12 },
+    { t: 0.79, f: 910, g: 0.13 },
+  ];
+
+  hits.forEach(({ t, f, g }) => {
+    playWoodKnock(ctx, now + t, f, g);
+  });
+}
+
+/** 灵签滑落案台清脆定音 */
+export function playLotDropSound(enabled: boolean) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  playWoodKnock(ctx, now + 0.01, 780, 0.28);
+  playWoodKnock(ctx, now + 0.09, 980, 0.14);
+}
+

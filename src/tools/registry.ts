@@ -1,10 +1,11 @@
 import type { ToolModule } from './types';
 import { JiaobeiTool } from './jiaobei/JiaobeiTool';
 import { CoinTool } from './coin/CoinTool';
+import { LotsTool } from './lots/LotsTool';
 
 /**
  * 「顺意 · Accord」工具注册表
- * 后续扩展抽签、电子木鱼、塔罗、转盘等玩法，只需在此追加模块即可自动出现在导航中。
+ * 后续扩展紫微斗数、电子木鱼、塔罗等玩法，只需在此追加模块即可自动出现在导航中。
  */
 export const TOOL_REGISTRY: ToolModule[] = [
   {
@@ -22,5 +23,13 @@ export const TOOL_REGISTRY: ToolModule[] = [
     subtitle: '一念起落，化繁为简',
     accent: 'gold',
     Component: CoinTool,
+  },
+  {
+    id: 'lots',
+    name: '求灵签',
+    shortName: '灵签',
+    subtitle: '古寺摇竹，指点迷津',
+    accent: 'gold',
+    Component: LotsTool,
   },
 ];

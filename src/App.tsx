@@ -10,6 +10,7 @@ const SOUND_KEY = 'shunyi_sound_v1';
 
 export const App: React.FC = () => {
   const [activeToolId, setActiveToolId] = useState<string>(TOOL_REGISTRY[0].id);
+  const [presetQuestion, setPresetQuestion] = useState<string | undefined>(undefined);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem(SOUND_KEY);
@@ -127,15 +128,24 @@ export const App: React.FC = () => {
           soundEnabled={soundEnabled}
           shakeEnabled={shakeEnabled}
           onRecord={addRecord}
+          presetQuestion={presetQuestion}
+          onConsumePreset={() => setPresetQuestion(undefined)}
+          onNavigateTool={(toolId, nextQuestion) => {
+            if (nextQuestion) setPresetQuestion(nextQuestion);
+            setActiveToolId(toolId);
+          }}
         />
       </main>
 
-      {/* 极简底部器物切换栏（无厚重胶囊壳，暖金细线指示） */}
+      {/* 极简底部器物切换栏（自适应模块数量，暖金细线指示） */}
       <nav
         aria-label="器物切换"
         className="w-full max-w-md mx-auto px-6 pt-1 pb-[max(1rem,env(safe-area-inset-bottom))]"
       >
-        <div className="grid grid-cols-2 border-t border-stone-800/80 pt-2">
+        <div
+          className="grid border-t border-stone-800/80 pt-2"
+          style={{ gridTemplateColumns: `repeat(${TOOL_REGISTRY.length}, minmax(0, 1fr))` }}
+        >
           {TOOL_REGISTRY.map((tool) => {
             const active = tool.id === activeTool.id;
             return (

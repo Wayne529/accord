@@ -5,6 +5,9 @@ export interface ToolProps {
   soundEnabled: boolean;
   shakeEnabled: boolean;
   onRecord: (entry: Omit<HistoryRecord, 'id' | 'timestamp'>) => void;
+  presetQuestion?: string;
+  onConsumePreset?: () => void;
+  onNavigateTool?: (toolId: string, presetQuestion?: string) => void;
 }
 
 export interface ToolModule {

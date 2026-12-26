@@ -112,6 +112,8 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
   soundEnabled,
   shakeEnabled,
   onRecord,
+  presetQuestion,
+  onConsumePreset,
 }) => {
   const [leftFace, setLeftFace] = useState<CupFace>('convex');
   const [rightFace, setRightFace] = useState<CupFace>('flat');
@@ -121,6 +123,13 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
   const [outcome, setOutcome] = useState<JiaobeiOutcome | null>(null);
   const [question, setQuestion] = useState('');
   const [guideExpanded, setGuideExpanded] = useState(true);
+
+  React.useEffect(() => {
+    if (presetQuestion) {
+      setQuestion(presetQuestion);
+      onConsumePreset?.();
+    }
+  }, [presetQuestion, onConsumePreset]);
 
   const [tripleMode, setTripleMode] = useState(false);
   const [streak, setStreak] = useState(0);
