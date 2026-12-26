@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef } from 'react';
-import { ChevronDown, ChevronUp, ArrowUpRight } from 'lucide-react';
+import { X, ArrowUpRight, ScrollText } from 'lucide-react';
 import { randomInt } from '../../shared/random';
 import { playBambooShakeSound, playLotDropSound } from '../../shared/audio';
 import { haptics } from '../../shared/haptics';
@@ -24,28 +24,32 @@ export const LotsTool: React.FC<ToolProps> = ({
   onNavigateTool,
 }) => {
   const [drawTrigger, setDrawTrigger] = useState(0);
-  const [drawing, setDrawing] = useState(false);
+  const [phase, setPhase] = useState<'idle' | 'shaking' | 'frozen' | 'revealed'>('idle');
   const [currentLot, setCurrentLot] = useState<TempleLot | null>(null);
-  const [stickText, setStickText] = useState('第一签');
+  const [stickNumber, setStickNumber] = useState('第一签');
+  const [stickGrade, setStickGrade] = useState('上上签');
   const [question, setQuestion] = useState('');
   const [activeAspect, setActiveAspect] = useState<AspectKey>('decision');
-  const [expanded, setExpanded] = useState(true);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const pendingLotRef = useRef<TempleLot | null>(null);
 
   const handleDraw = useCallback(() => {
-    if (drawing) return;
+    if (phase === 'shaking' || phase === 'frozen') return;
 
     const picked = TEMPLE_LOTS[randomInt(0, TEMPLE_LOTS.length - 1)];
     pendingLotRef.current = picked;
-    setStickText(picked.stickLabel);
-    setDrawing(true);
+    setStickNumber(picked.stickLabel);
+    setStickGrade(picked.grade);
+    setModalOpen(false);
+    setPhase('shaking');
     setDrawTrigger((n) => n + 1);
     haptics.light();
     playBambooShakeSound(soundEnabled);
-  }, [drawing, soundEnabled]);
+  }, [phase, soundEnabled]);
 
-  const handleDrop = useCallback(() => {
+  const handleEject = useCallback(() => {
+    setPhase('frozen');
     playLotDropSound(soundEnabled);
     haptics.medium();
   }, [soundEnabled]);
@@ -53,13 +57,13 @@ export const LotsTool: React.FC<ToolProps> = ({
   const handleSettled = useCallback(() => {
     const lot = pendingLotRef.current;
     if (!lot) {
-      setDrawing(false);
+      setPhase('idle');
       return;
     }
 
     setCurrentLot(lot);
-    setDrawing(false);
-    setExpanded(true);
+    setPhase('revealed');
+    setModalOpen(true);
     if (lot.tone === 'positive') {
       haptics.success();
     }
@@ -79,6 +83,7 @@ export const LotsTool: React.FC<ToolProps> = ({
 
   const handleVerifyWithJiaobei = () => {
     if (!currentLot || !onNavigateTool) return;
+    setModalOpen(false);
     const q = question.trim();
     const prompt = q
       ? `印证${currentLot.cnNum}「${currentLot.title}」（问：${q}）`
@@ -99,6 +104,8 @@ export const LotsTool: React.FC<ToolProps> = ({
     return 'border-stone-500/60 text-stone-300 bg-stone-500/10';
   };
 
+  const isBusy = phase === 'shaking' || phase === 'frozen';
+
   return (
     <div className="relative flex flex-col flex-1 w-full max-w-md mx-auto">
       {/* 顶部问事输入栏 */}
@@ -116,7 +123,7 @@ export const LotsTool: React.FC<ToolProps> = ({
         </span>
       </div>
 
-      {/* 中央全屏沉浸 3D 古寺老竹签筒案台 */}
+      {/* 中央全屏沉浸 3D 签筒案台（签筒偏下，上方空间承接倒出定格的灵签） */}
       <div
         role="button"
         tabIndex={0}
@@ -124,156 +131,205 @@ export const LotsTool: React.FC<ToolProps> = ({
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') handleDraw();
         }}
-        className="relative flex-1 min-h-[250px] w-full cursor-pointer select-none"
+        className="relative flex-1 min-h-[340px] w-full cursor-pointer select-none"
       >
         <LotsStage3D
           drawTrigger={drawTrigger}
-          lotNumberText={stickText}
-          onDrop={handleDrop}
+          lotNumberText={stickNumber}
+          lotGradeText={stickGrade}
+          onEject={handleEject}
           onSettled={handleSettled}
         />
 
-        {drawing && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-3 text-center">
-            <span className="font-serif-cn text-xs tracking-[0.4em] text-[#C8A96E]/85 animate-pulse">
+        {/* 状态轻提示 */}
+        {phase === 'shaking' && (
+          <div className="pointer-events-none absolute inset-x-0 top-5 text-center">
+            <span className="font-serif-cn text-xs tracking-[0.42em] text-[#C8A96E]/85 animate-pulse">
               诚 心 摇 签
+            </span>
+          </div>
+        )}
+        {phase === 'frozen' && (
+          <div className="pointer-events-none absolute inset-x-0 top-5 text-center animate-fade-up">
+            <span className="font-serif-cn text-xs tracking-[0.38em] text-[#E8CE96]">
+              灵 签 已 出
             </span>
           </div>
         )}
       </div>
 
-      {/* 底部古典签解区 */}
+      {/* 底部极简操作区（定格状态下可随时再打开签解弹窗或再求一签） */}
       <div className="z-10 px-6 pb-3">
-        {currentLot && !drawing ? (
-          <div className="animate-fade-up border-t border-stone-800/90 pt-3">
-            {/* 签号、签名与签等印章 */}
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span
-                  className={`font-serif-cn text-xs font-semibold tracking-[0.18em] px-2 py-0.5 border shrink-0 ${gradeBadgeStyle(
-                    currentLot
-                  )}`}
-                >
-                  {currentLot.grade}
-                </span>
-                <div className="flex items-baseline gap-2 truncate">
-                  <span className="font-serif-cn text-base tracking-[0.2em] text-[#F2ECE0]">
+        <div className="border-t border-stone-800/70 pt-3.5 pb-1 flex flex-col items-center gap-2.5">
+          {currentLot && !isBusy ? (
+            <div className="w-full flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setModalOpen(true)}
+                className="flex-1 py-3 inline-flex items-center justify-center gap-2 font-serif-cn text-xs tracking-[0.22em] text-[#E8CE96] border border-[#C8A96E]/60 bg-[#C8A96E]/12 hover:bg-[#C8A96E]/20 transition-colors cursor-pointer"
+              >
+                <ScrollText className="w-3.5 h-3.5" />
+                <span>查看签解（{currentLot.cnNum}）</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDraw}
+                className="px-4 py-3 font-serif-cn text-xs tracking-[0.22em] text-stone-300 hover:text-[#EFE9DC] border border-stone-700 hover:border-stone-500 transition-colors cursor-pointer shrink-0"
+              >
+                再求一签
+              </button>
+            </div>
+          ) : (
+            <>
+              <p className="text-xs tracking-[0.16em] text-stone-400">
+                {shakeEnabled
+                  ? '默念所求 · 轻触签筒或晃动手机摇签'
+                  : '默念所求 · 轻触下方老竹签筒摇签'}
+              </p>
+              <button
+                type="button"
+                onClick={handleDraw}
+                disabled={isBusy}
+                className="w-full py-3 font-serif-cn text-sm tracking-[0.35em] text-[#EFE9DC] border border-[#C8A96E]/45 hover:border-[#C8A96E]/85 bg-[#C8A96E]/[0.06] hover:bg-[#C8A96E]/[0.12] active:scale-[0.99] disabled:opacity-40 transition-all cursor-pointer"
+              >
+                {phase === 'shaking'
+                  ? '摇签中…'
+                  : phase === 'frozen'
+                    ? '灵签定格中…'
+                    : '摇 签 问 事'}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* 灵签定格后弹出的抽签结果浮层 */}
+      {modalOpen && currentLot && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 pb-[max(1.2rem,env(safe-area-inset-bottom))]">
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-[3px]"
+            onClick={() => setModalOpen(false)}
+          />
+
+          <div className="relative z-10 w-full max-w-md bg-[#151210]/96 border border-[#C8A96E]/40 shadow-[0_24px_60px_rgba(0,0,0,0.75)] p-5 space-y-3.5 animate-fade-up">
+            {/* 顶部签号、签名与签等印章 */}
+            <div className="flex items-start justify-between gap-3 border-b border-stone-800/80 pb-3">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className={`font-serif-cn text-xs font-semibold tracking-[0.18em] px-2 py-0.5 border ${gradeBadgeStyle(
+                      currentLot
+                    )}`}
+                  >
+                    {currentLot.grade}
+                  </span>
+                  <span className="font-serif-cn text-lg tracking-[0.22em] text-[#F4EFE4]">
                     {currentLot.cnNum}
                   </span>
-                  <span className="font-serif-cn text-sm tracking-[0.16em] text-[#C8A96E]">
+                  <span className="font-serif-cn text-sm tracking-[0.18em] text-[#DFC186]">
                     {currentLot.title}
                   </span>
                 </div>
+                {question.trim() && (
+                  <p className="text-[11px] text-stone-400">
+                    所问：{question.trim()}
+                  </p>
+                )}
               </div>
 
               <button
                 type="button"
-                onClick={() => setExpanded((v) => !v)}
-                className="p-1 text-stone-500 hover:text-stone-300 transition-colors cursor-pointer shrink-0"
-                aria-label={expanded ? '收起签解' : '展开签解'}
+                onClick={() => setModalOpen(false)}
+                aria-label="收起签解欣赏灵签"
+                className="p-1 text-stone-500 hover:text-stone-200 transition-colors cursor-pointer"
               >
-                {expanded ? (
-                  <ChevronDown className="w-4 h-4" />
-                ) : (
-                  <ChevronUp className="w-4 h-4" />
-                )}
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            {expanded && (
-              <div className="mt-2.5 space-y-2.5">
-                {/* 四句七言古典签诗 */}
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1 py-2 px-3 bg-stone-900/45 border-y border-stone-800/70 font-serif-cn text-[13px] tracking-[0.16em] text-[#EFE9DC] text-center">
-                  {currentLot.poem.map((line, i) => (
-                    <span key={i}>{line}</span>
-                  ))}
-                </div>
+            {/* 四句七言古典签诗 */}
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 py-3 px-4 bg-[#1C1814]/85 border-y border-stone-800/80 font-serif-cn text-sm tracking-[0.18em] text-[#F2ECE0] text-center">
+              {currentLot.poem.map((line, i) => (
+                <span key={i}>{line}</span>
+              ))}
+            </div>
 
-                {/* 白话释义 */}
-                <p className="text-xs text-stone-300 leading-relaxed">
-                  {currentLot.meaning}
-                </p>
+            {/* 白话释义 */}
+            <p className="text-[13px] text-stone-200 leading-relaxed">
+              {currentLot.meaning}
+            </p>
 
-                {/* 分项点拨：抉择 / 事业 / 财运 / 感情 */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-4 text-[11px]">
-                    {ASPECT_TABS.map((tab) => {
-                      const active = activeAspect === tab.key;
-                      return (
-                        <button
-                          key={tab.key}
-                          type="button"
-                          onClick={() => setActiveAspect(tab.key)}
-                          className={`pb-0.5 border-b transition-colors cursor-pointer ${
-                            active
-                              ? 'border-[#C8A96E] text-[#E5C88F]'
-                              : 'border-transparent text-stone-500 hover:text-stone-300'
-                          }`}
-                        >
-                          {tab.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <p className="text-xs text-stone-400 leading-relaxed">
-                    {currentLot.aspects[activeAspect]}
-                  </p>
-                </div>
-
-                {/* 当下行动建议 */}
-                <div className="border-l border-[#C8A96E]/45 pl-3 py-0.5">
-                  <p className="text-[11px] tracking-[0.14em] text-[#C8A96E] mb-0.5">
-                    当下行动建议
-                  </p>
-                  <p className="text-xs text-stone-400 leading-relaxed">
-                    {currentLot.action}
-                  </p>
-                </div>
+            {/* 分项点拨：抉择 / 事业 / 财运 / 感情 */}
+            <div className="space-y-1.5 pt-0.5">
+              <div className="flex items-center gap-5 text-xs border-b border-stone-800/70 pb-1.5">
+                {ASPECT_TABS.map((tab) => {
+                  const active = activeAspect === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setActiveAspect(tab.key)}
+                      className={`transition-colors cursor-pointer ${
+                        active
+                          ? 'text-[#E8CE96] font-medium'
+                          : 'text-stone-500 hover:text-stone-300'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
               </div>
-            )}
+              <p className="text-xs text-stone-300 leading-relaxed pt-0.5">
+                {currentLot.aspects[activeAspect]}
+              </p>
+            </div>
 
-            {/* 底部操作：掷圣杯印证此签 + 再求一签 */}
-            <div className="mt-3 flex items-center justify-between gap-2">
+            {/* 当下行动建议 */}
+            <div className="border-l-2 border-[#C8A96E]/60 pl-3 py-0.5 bg-[#C8A96E]/[0.04]">
+              <p className="text-[11px] tracking-[0.16em] text-[#DFC186] mb-0.5">
+                当下行动建议
+              </p>
+              <p className="text-xs text-stone-300 leading-relaxed">
+                {currentLot.action}
+              </p>
+            </div>
+
+            {/* 底部操作：掷圣杯印证 + 再求一签 */}
+            <div className="pt-2 border-t border-stone-800/80 flex items-center justify-between gap-3">
               {onNavigateTool ? (
                 <button
                   type="button"
                   onClick={handleVerifyWithJiaobei}
-                  className="inline-flex items-center gap-1 text-[11px] tracking-[0.12em] text-stone-400 hover:text-[#DFC186] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs tracking-[0.12em] text-stone-400 hover:text-[#E8CE96] transition-colors cursor-pointer"
                 >
                   <span>掷圣杯印证此签</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
               ) : (
-                <span className="text-[11px] text-stone-500">轻触签筒可再求</span>
+                <span />
               )}
 
-              <button
-                type="button"
-                onClick={handleDraw}
-                className="text-xs font-serif-cn tracking-[0.24em] text-[#DFC186] hover:text-[#F5E1B8] border border-[#C8A96E]/40 hover:border-[#C8A96E]/80 px-4 py-1.5 transition-colors cursor-pointer"
-              >
-                再求一签
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="text-xs text-stone-400 hover:text-stone-200 px-3 py-1.5 border border-stone-800 transition-colors cursor-pointer"
+                >
+                  看签
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDraw}
+                  className="text-xs font-serif-cn tracking-[0.22em] text-[#E8CE96] hover:text-[#F8E4BA] border border-[#C8A96E]/55 bg-[#C8A96E]/12 px-4 py-1.5 transition-colors cursor-pointer"
+                >
+                  再求一签
+                </button>
+              </div>
             </div>
           </div>
-        ) : (
-          <div className="border-t border-stone-800/70 pt-3.5 pb-1 flex flex-col items-center gap-2.5">
-            <p className="text-xs tracking-[0.16em] text-stone-400">
-              {shakeEnabled
-                ? '默念所求 · 轻触签筒或晃动手机摇签'
-                : '默念所求 · 轻触老竹签筒摇签'}
-            </p>
-            <button
-              type="button"
-              onClick={handleDraw}
-              disabled={drawing}
-              className="w-full py-3 font-serif-cn text-sm tracking-[0.35em] text-[#EFE9DC] border border-[#C8A96E]/45 hover:border-[#C8A96E]/85 bg-[#C8A96E]/[0.06] hover:bg-[#C8A96E]/[0.12] active:scale-[0.99] disabled:opacity-40 transition-all cursor-pointer"
-            >
-              {drawing ? '摇签中…' : '摇 签 问 事'}
-            </button>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

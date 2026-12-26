@@ -5,7 +5,8 @@ import { createAgedBambooTextures } from '../../shared/textures';
 interface LotsStage3DProps {
   drawTrigger: number;
   lotNumberText: string;
-  onDrop?: () => void;
+  lotGradeText: string;
+  onEject?: () => void;
   onSettled?: () => void;
 }
 
@@ -45,10 +46,10 @@ function createWarmTempleEnv(renderer: THREE.WebGLRenderer): THREE.Texture {
   return tex;
 }
 
-/** 绘制竹签正面纹理（原竹色 + 顶部暗朱砂漆头 + 竖排签号） */
-function createLotStickTexture(label?: string): THREE.CanvasTexture {
-  const w = 128;
-  const h = 512;
+/** 绘制高清竹签正面纹理（原竹肌理 + 朱砂漆头 + 竖排签号 + 印章签等） */
+function createLotStickTexture(label?: string, grade?: string): THREE.CanvasTexture {
+  const w = 256;
+  const h = 1024;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -56,66 +57,104 @@ function createLotStickTexture(label?: string): THREE.CanvasTexture {
 
   // 温润原竹底色
   const grad = ctx.createLinearGradient(0, 0, w, 0);
-  grad.addColorStop(0, '#C8A46E');
-  grad.addColorStop(0.5, '#E2C490');
-  grad.addColorStop(1, '#BC955E');
+  grad.addColorStop(0, '#BD955D');
+  grad.addColorStop(0.24, '#DFBF8A');
+  grad.addColorStop(0.55, '#EAD0A0');
+  grad.addColorStop(0.84, '#D2AE76');
+  grad.addColorStop(1, '#AE864E');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // 细腻纵向竹纹
-  for (let x = 4; x < w; x += 5) {
-    ctx.fillStyle = x % 10 === 0 ? 'rgba(92,58,24,0.08)' : 'rgba(255,244,220,0.06)';
+  // 细腻纵向竹纤维丝
+  for (let x = 6; x < w; x += 6) {
+    ctx.fillStyle =
+      x % 12 === 0 ? 'rgba(90, 56, 22, 0.09)' : 'rgba(255, 248, 228, 0.07)';
     ctx.fillRect(x, 0, 2, h);
   }
 
-  // 顶部暗朱砂漆头
-  ctx.fillStyle = '#8F2418';
-  ctx.fillRect(0, 0, w, 72);
-  ctx.fillStyle = '#C8A96E';
-  ctx.fillRect(0, 72, w, 5);
+  // 顶部暗朱砂漆头 + 细金线
+  ctx.fillStyle = '#8E2317';
+  ctx.fillRect(0, 0, w, 146);
+  ctx.fillStyle = '#D6B370';
+  ctx.fillRect(0, 146, w, 10);
+
+  // 签身细边框
+  ctx.strokeStyle = 'rgba(110, 68, 28, 0.25)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(18, 178, w - 36, h - 208);
 
   if (label) {
     ctx.save();
-    ctx.fillStyle = '#3B2313';
-    ctx.font = '600 40px "Songti SC", "STSong", "Noto Serif SC", serif';
+    ctx.fillStyle = '#2B180C';
+    ctx.font = '700 68px "Songti SC", "STSong", "Noto Serif SC", Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const chars = label.split('');
-    const startY = 148;
-    const step = 48;
+    const step = chars.length > 3 ? 96 : 112;
+    const startY = 290;
     chars.forEach((ch, idx) => {
       ctx.fillText(ch, w / 2, startY + idx * step);
     });
     ctx.restore();
   }
 
+  if (grade) {
+    const shortGrade = grade.replace('签', '');
+    ctx.save();
+    // 底部朱砂印章落款
+    const boxW = 112;
+    const boxH = 148;
+    const bx = (w - boxW) / 2;
+    const by = h - 220;
+    ctx.strokeStyle = '#9A2B1D';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(bx, by, boxW, boxH);
+    ctx.fillStyle = 'rgba(154, 43, 29, 0.1)';
+    ctx.fillRect(bx, by, boxW, boxH);
+
+    ctx.fillStyle = '#9A2B1D';
+    ctx.font = '700 44px "Songti SC", "STSong", "Noto Serif SC", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const gChars = shortGrade.split('');
+    if (gChars.length === 2) {
+      ctx.fillText(gChars[0], w / 2, by + 46);
+      ctx.fillText(gChars[1], w / 2, by + 102);
+    } else {
+      ctx.fillText(shortGrade, w / 2, by + boxH / 2);
+    }
+    ctx.restore();
+  }
+
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = 8;
   return tex;
 }
 
 export const LotsStage3D: React.FC<LotsStage3DProps> = ({
   drawTrigger,
   lotNumberText,
-  onDrop,
+  lotGradeText,
+  onEject,
   onSettled,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
-  const onDropRef = useRef(onDrop);
+  const onEjectRef = useRef(onEject);
   const onSettledRef = useRef(onSettled);
-  onDropRef.current = onDrop;
+  onEjectRef.current = onEject;
   onSettledRef.current = onSettled;
 
   const refs = useRef<{
     cylinderGroup: THREE.Group;
-    sticks: Array<{ mesh: THREE.Mesh; baseY: number; phase: number; baseRx: number; baseRz: number }>;
+    sticks: Array<{ mesh: THREE.Mesh; baseY: number; phase: number }>;
     heroStick: THREE.Mesh;
-    heroMat: THREE.MeshStandardMaterial;
+    heroFrontMat: THREE.MeshStandardMaterial;
     animStart: number;
     animating: boolean;
-    dropFired: boolean;
-    hasDrawn: boolean;
+    ejectFired: boolean;
+    frozen: boolean;
+    settledFired: boolean;
   } | null>(null);
 
   useEffect(() => {
@@ -124,11 +163,12 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
 
     const scene = new THREE.Scene();
     const width = container.clientWidth || 380;
-    const height = container.clientHeight || 360;
+    const height = container.clientHeight || 420;
 
-    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 50);
-    camera.position.set(0, 3.65, 5.9);
-    camera.lookAt(0, 0.95, 0);
+    // 视点偏高，使签筒自然落在画面中下方，上方留出大片空间承接倒出并定格的灵签
+    const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 50);
+    camera.position.set(0, 2.55, 6.45);
+    camera.lookAt(0, 0.85, 0);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -147,37 +187,39 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
     scene.environment = envTex;
     scene.environmentIntensity = 0.56;
 
-    const ambient = new THREE.AmbientLight('#F6E8D2', 0.36);
+    const ambient = new THREE.AmbientLight('#F6E8D2', 0.42);
     scene.add(ambient);
 
-    const keyLight = new THREE.SpotLight('#FFF0D2', 48, 24, Math.PI / 4, 0.68, 1.3);
-    keyLight.position.set(2.8, 7.6, 4.2);
+    const keyLight = new THREE.SpotLight('#FFF0D2', 46, 24, Math.PI / 3.6, 0.68, 1.25);
+    keyLight.position.set(2.6, 7.2, 4.6);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.bias = -0.0005;
     keyLight.shadow.radius = 4;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight('#DFB474', 1.4);
+    const rimLight = new THREE.DirectionalLight('#DFB474', 1.35);
     rimLight.position.set(-4.2, 4.2, -3.5);
     scene.add(rimLight);
 
-    const frontWarm = new THREE.PointLight('#C28246', 4.0, 12);
-    frontWarm.position.set(0.4, 2.2, 4.4);
+    const frontWarm = new THREE.PointLight('#E6B97A', 5.2, 12);
+    frontWarm.position.set(0.3, 2.2, 4.8);
     scene.add(frontWarm);
 
-    // 案台柔影接收面
+    // 案台柔影接收面（位于偏下的签筒底部 y = -0.82）
+    const TABLE_Y = -0.82;
     const shadowPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(18, 18),
-      new THREE.ShadowMaterial({ opacity: 0.54 })
+      new THREE.ShadowMaterial({ opacity: 0.5 })
     );
     shadowPlane.rotation.x = -Math.PI / 2;
+    shadowPlane.position.y = TABLE_Y;
     shadowPlane.receiveShadow = true;
     scene.add(shadowPlane);
 
-    // 签筒整体组（原点在签筒底部中心，便于自然摇晃倾倒）
+    // 签筒整体组（放在画面偏下方 y = TABLE_Y）
     const cylinderGroup = new THREE.Group();
-    cylinderGroup.position.set(0, 0, -0.15);
+    cylinderGroup.position.set(0, TABLE_Y, -0.2);
     scene.add(cylinderGroup);
 
     const bambooTex = createAgedBambooTextures();
@@ -194,60 +236,55 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
     });
 
     const innerBambooMat = new THREE.MeshStandardMaterial({
-      color: '#2A1B11',
+      color: '#25180E',
       roughness: 0.88,
       metalness: 0.02,
       side: THREE.BackSide,
     });
 
     const bronzeMat = new THREE.MeshStandardMaterial({
-      color: '#A5834B',
+      color: '#A8864D',
       metalness: 0.86,
       roughness: 0.34,
       envMapIntensity: 0.9,
     });
 
-    // 签筒外壁（空心开放圆柱）
-    const bodyHeight = 2.05;
-    const outerGeo = new THREE.CylinderGeometry(0.68, 0.62, bodyHeight, 48, 1, true);
+    const bodyHeight = 1.92;
+    const outerGeo = new THREE.CylinderGeometry(0.64, 0.58, bodyHeight, 48, 1, true);
     const outerMesh = new THREE.Mesh(outerGeo, outerBambooMat);
     outerMesh.position.y = bodyHeight / 2;
     outerMesh.castShadow = true;
     cylinderGroup.add(outerMesh);
 
-    // 签筒内壁（深色内腔）
-    const innerGeo = new THREE.CylinderGeometry(0.62, 0.57, bodyHeight - 0.04, 48, 1, true);
+    const innerGeo = new THREE.CylinderGeometry(0.58, 0.53, bodyHeight - 0.04, 48, 1, true);
     const innerMesh = new THREE.Mesh(innerGeo, innerBambooMat);
     innerMesh.position.y = bodyHeight / 2 + 0.02;
     cylinderGroup.add(innerMesh);
 
-    // 签筒厚壁口缘（圆环倒角）
-    const rimGeo = new THREE.TorusGeometry(0.65, 0.036, 14, 48);
+    const rimGeo = new THREE.TorusGeometry(0.61, 0.034, 14, 48);
     const rimMesh = new THREE.Mesh(rimGeo, outerBambooMat);
     rimMesh.rotation.x = Math.PI / 2;
     rimMesh.position.y = bodyHeight;
     cylinderGroup.add(rimMesh);
 
-    // 签筒底座
-    const baseGeo = new THREE.CylinderGeometry(0.64, 0.66, 0.12, 48);
+    const baseGeo = new THREE.CylinderGeometry(0.6, 0.62, 0.12, 48);
     const baseMesh = new THREE.Mesh(baseGeo, outerBambooMat);
     baseMesh.position.y = 0.06;
     baseMesh.castShadow = true;
     cylinderGroup.add(baseMesh);
 
-    // 两道古铜箍（上下收束，极具庙宇古器高级感）
-    const bandTopGeo = new THREE.CylinderGeometry(0.684, 0.678, 0.085, 48, 1, true);
+    const bandTopGeo = new THREE.CylinderGeometry(0.644, 0.638, 0.08, 48, 1, true);
     const bandTop = new THREE.Mesh(bandTopGeo, bronzeMat);
-    bandTop.position.y = 1.66;
+    bandTop.position.y = 1.56;
     cylinderGroup.add(bandTop);
 
-    const bandBotGeo = new THREE.CylinderGeometry(0.646, 0.64, 0.085, 48, 1, true);
+    const bandBotGeo = new THREE.CylinderGeometry(0.606, 0.6, 0.08, 48, 1, true);
     const bandBot = new THREE.Mesh(bandBotGeo, bronzeMat);
-    bandBot.position.y = 0.34;
+    bandBot.position.y = 0.32;
     cylinderGroup.add(bandBot);
 
-    // 筒内 22 根竹签
-    const stickGeo = new THREE.BoxGeometry(0.082, 2.28, 0.022);
+    // 筒内 22 根普通竹签
+    const stickGeo = new THREE.BoxGeometry(0.078, 2.15, 0.02);
     const plainStickTex = createLotStickTexture();
     const plainStickMat = new THREE.MeshStandardMaterial({
       map: plainStickTex,
@@ -255,40 +292,45 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
       metalness: 0.03,
     });
 
-    const sticks: Array<{
-      mesh: THREE.Mesh;
-      baseY: number;
-      phase: number;
-      baseRx: number;
-      baseRz: number;
-    }> = [];
-
+    const sticks: Array<{ mesh: THREE.Mesh; baseY: number; phase: number }> = [];
     for (let i = 0; i < 22; i++) {
-      const ringR = i < 7 ? 0.14 + (i % 3) * 0.06 : 0.3 + (i % 4) * 0.055;
+      const ringR = i < 7 ? 0.13 + (i % 3) * 0.055 : 0.28 + (i % 4) * 0.05;
       const angle = (i / 22) * Math.PI * 2 + (i % 3) * 0.4;
       const m = new THREE.Mesh(stickGeo, plainStickMat);
-      const baseY = 1.34 + ((i * 37) % 10) * 0.028;
-      const baseRx = (Math.sin(angle) * ringR) * 0.24;
-      const baseRz = (-Math.cos(angle) * ringR) * 0.24;
+      const baseY = 1.24 + ((i * 37) % 10) * 0.026;
+      const baseRx = Math.sin(angle) * ringR * 0.24;
+      const baseRz = -Math.cos(angle) * ringR * 0.24;
 
       m.position.set(Math.cos(angle) * ringR, baseY, Math.sin(angle) * ringR);
       m.rotation.set(baseRx, angle * 0.8, baseRz);
       m.castShadow = true;
       cylinderGroup.add(m);
-      sticks.push({ mesh: m, baseY, phase: i * 0.9, baseRx, baseRz });
+      sticks.push({ mesh: m, baseY, phase: i * 0.9 });
     }
 
-    // 命中之签（独立英雄签，平时藏在筒内，抽中后顶出并滑落案台前方）
-    const heroStickGeo = new THREE.BoxGeometry(0.115, 2.38, 0.028);
-    const heroTex = createLotStickTexture(lotNumberText || '上上');
-    const heroMat = new THREE.MeshStandardMaterial({
-      map: heroTex,
-      roughness: 0.52,
-      metalness: 0.05,
+    // 命中之签（独立英雄签：平时藏于筒内，抽中后从上方筒口倒出并在画面中上方放大定格）
+    const heroStickGeo = new THREE.BoxGeometry(0.32, 1.98, 0.038);
+    const heroSideMat = new THREE.MeshStandardMaterial({
+      color: '#B88E56',
+      roughness: 0.58,
+      metalness: 0.04,
     });
-    const heroStick = new THREE.Mesh(heroStickGeo, heroMat);
-    heroStick.position.set(0, 1.48, 0.08);
-    heroStick.rotation.set(0.06, 0, -0.04);
+    const heroFrontTex = createLotStickTexture(lotNumberText || '第一签', lotGradeText || '上上签');
+    const heroFrontMat = new THREE.MeshStandardMaterial({
+      map: heroFrontTex,
+      roughness: 0.45,
+      metalness: 0.06,
+    });
+    // BoxGeometry 6面材质：[+x, -x, +y, -y, +z(正面), -z(背面)]
+    const heroStick = new THREE.Mesh(heroStickGeo, [
+      heroSideMat,
+      heroSideMat,
+      heroSideMat,
+      heroSideMat,
+      heroFrontMat,
+      heroFrontMat,
+    ]);
+    heroStick.visible = false;
     heroStick.castShadow = true;
     scene.add(heroStick);
 
@@ -296,11 +338,12 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
       cylinderGroup,
       sticks,
       heroStick,
-      heroMat,
+      heroFrontMat,
       animStart: 0,
       animating: false,
-      dropFired: false,
-      hasDrawn: false,
+      ejectFired: false,
+      frozen: false,
+      settledFired: false,
     };
 
     const handleResize = () => {
@@ -315,7 +358,13 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
     const ro = new ResizeObserver(handleResize);
     ro.observe(container);
 
-    const DURATION = 1380;
+    // 完整分镜时长：
+    // 0 ~ 920ms：签筒摇签
+    // 920 ~ 1620ms：签筒前倾微倒，一根命中签从上方筒口滑出、翻转上升并定格在画面正中上方
+    // 1620 ~ 2120ms：灵签定格特写停留 0.5s，随后触发 onSettled() 弹出抽签结果
+    const SHAKE_END = 920;
+    const FREEZE_AT = 1620;
+    const POPUP_AT = 2120;
     let rafId = 0;
 
     const animate = (now: number) => {
@@ -324,74 +373,86 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
 
       if (st && st.animating) {
         const elapsed = now - st.animStart;
-        const t = Math.min(1, elapsed / DURATION);
 
-        // 阶段 1 (0 ~ 0.62)：签筒前倾并有节奏上下左右摇晃，筒内竹签碰撞窜动
-        if (t < 0.62) {
-          const u = t / 0.62;
+        if (elapsed < SHAKE_END) {
+          // 阶段 1：摇签筒 + 竹签上下碰撞
+          const u = elapsed / SHAKE_END;
           const env = Math.sin(u * Math.PI);
-          st.cylinderGroup.rotation.x = 0.28 * env + Math.sin(u * Math.PI * 10) * 0.14 * env;
-          st.cylinderGroup.rotation.z = Math.sin(u * Math.PI * 12) * 0.18 * env;
-          st.cylinderGroup.position.y = Math.abs(Math.sin(u * Math.PI * 10)) * 0.14 * env;
-
+          st.cylinderGroup.position.set(
+            Math.sin(u * Math.PI * 10) * 0.06 * env,
+            TABLE_Y + Math.abs(Math.sin(u * Math.PI * 9)) * 0.14 * env,
+            -0.2
+          );
+          st.cylinderGroup.rotation.set(
+            0.22 * env + Math.sin(u * Math.PI * 9) * 0.12 * env,
+            0,
+            Math.sin(u * Math.PI * 11) * 0.18 * env
+          );
           st.sticks.forEach((s) => {
             s.mesh.position.y =
-              s.baseY + Math.abs(Math.sin(u * Math.PI * 12 + s.phase)) * 0.24 * env;
+              s.baseY + Math.abs(Math.sin(u * Math.PI * 11 + s.phase)) * 0.25 * env;
           });
+          st.heroStick.visible = false;
+        } else if (elapsed < FREEZE_AT) {
+          // 阶段 2：签筒向前微倾一倒，一根灵签从上方筒口优雅倒出、旋身上升定格
+          if (!st.ejectFired) {
+            st.ejectFired = true;
+            st.heroStick.visible = true;
+            onEjectRef.current?.();
+          }
 
-          // 英雄签随摇晃逐渐顶出筒口
-          const rise = Math.pow(u, 1.4);
-          st.heroStick.position.set(
-            Math.sin(u * Math.PI * 10) * 0.08,
-            1.48 + rise * 1.18,
-            0.1 + rise * 0.42
-          );
-          st.heroStick.rotation.set(0.18 + rise * 0.55, 0, Math.sin(u * Math.PI * 8) * 0.1);
-        } else {
-          // 阶段 2 (0.62 ~ 1.0)：签筒稳住回正，命中之签优雅滑落并平躺展示在案台前方
-          const u = (t - 0.62) / 0.38;
+          const u = (elapsed - SHAKE_END) / (FREEZE_AT - SHAKE_END);
           const ease = 1 - Math.pow(1 - u, 3);
 
-          st.cylinderGroup.rotation.x = THREE.MathUtils.lerp(st.cylinderGroup.rotation.x, 0, 0.18);
-          st.cylinderGroup.rotation.z = THREE.MathUtils.lerp(st.cylinderGroup.rotation.z, 0, 0.18);
-          st.cylinderGroup.position.y = THREE.MathUtils.lerp(st.cylinderGroup.position.y, 0, 0.2);
+          // 签筒先微倾倒出，随后平稳归位略微后退让出主体舞台
+          const pourTilt = Math.sin(Math.min(1, u * 1.6) * Math.PI) * 0.36;
+          st.cylinderGroup.rotation.set(pourTilt, 0, Math.sin(u * Math.PI) * -0.08);
+          st.cylinderGroup.position.set(
+            0,
+            THREE.MathUtils.lerp(TABLE_Y, TABLE_Y - 0.14, ease),
+            THREE.MathUtils.lerp(-0.2, -0.68, ease)
+          );
           st.sticks.forEach((s) => {
             s.mesh.position.y = THREE.MathUtils.lerp(s.mesh.position.y, s.baseY, 0.2);
           });
 
-          // 英雄签从筒口滑落到前景案台横卧（正对镜头展示签号与朱砂头）
-          const bounce = u > 0.72 ? Math.sin(((u - 0.72) / 0.28) * Math.PI) * 0.07 : 0;
+          // 英雄签轨迹：从筒口上方 (0, 0.85, 0.1) 沿弧线倒出 -> 旋身面向镜头 -> 放大定格于画面中上方 (0, 1.38, 2.35)
+          const arcY = Math.sin(u * Math.PI) * 0.72;
           st.heroStick.position.set(
-            THREE.MathUtils.lerp(0.02, 0, ease),
-            THREE.MathUtils.lerp(2.66, 0.03, ease) + bounce,
-            THREE.MathUtils.lerp(0.52, 1.68, ease)
+            THREE.MathUtils.lerp(0.06, 0, ease),
+            THREE.MathUtils.lerp(0.75, 1.38, ease) + arcY,
+            THREE.MathUtils.lerp(0.1, 2.35, ease)
           );
+          // 从微倾姿态顺滑旋正面向镜头，带一点古典微斜张力
           st.heroStick.rotation.set(
-            THREE.MathUtils.lerp(0.73, -Math.PI / 2, ease),
-            THREE.MathUtils.lerp(0, 0.16, ease),
-            THREE.MathUtils.lerp(0.05, Math.PI / 2 - 0.12, ease)
+            THREE.MathUtils.lerp(0.45, -0.06, ease),
+            THREE.MathUtils.lerp(Math.PI * 2, 0.04, ease),
+            THREE.MathUtils.lerp(-0.22, -0.04, ease)
           );
+          const sc = THREE.MathUtils.lerp(0.42, 1.0, ease);
+          st.heroStick.scale.set(sc, sc, sc);
+        } else {
+          // 阶段 3：灵签定格特写停留，随后弹出抽签结果
+          st.frozen = true;
+          st.cylinderGroup.rotation.set(0, 0, 0);
+          st.cylinderGroup.position.set(0, TABLE_Y - 0.14, -0.68);
+          st.heroStick.position.set(0, 1.38 + Math.sin(now * 0.002) * 0.025, 2.35);
+          st.heroStick.rotation.set(-0.06, Math.sin(now * 0.0014) * 0.05, -0.04);
+          st.heroStick.scale.set(1, 1, 1);
 
-          if (!st.dropFired && u >= 0.7) {
-            st.dropFired = true;
-            onDropRef.current?.();
+          if (!st.settledFired && elapsed >= POPUP_AT) {
+            st.settledFired = true;
+            st.animating = false;
+            onSettledRef.current?.();
           }
         }
-
-        if (elapsed >= DURATION + 30) {
-          st.animating = false;
-          st.hasDrawn = true;
-          st.cylinderGroup.rotation.set(0, 0, 0);
-          st.cylinderGroup.position.y = 0;
-          st.sticks.forEach((s) => {
-            s.mesh.position.y = s.baseY;
-          });
-          st.heroStick.position.set(0, 0.02, 1.68);
-          st.heroStick.rotation.set(-Math.PI / 2, 0.16, Math.PI / 2 - 0.12);
-          onSettledRef.current?.();
-        }
+      } else if (st && st.frozen && st.heroStick.visible) {
+        // 结果弹出后，背景定格的灵签保持极其克制的微光悬浮呼吸
+        st.heroStick.position.y = 1.38 + Math.sin(now * 0.002) * 0.025;
+        st.heroStick.rotation.y = Math.sin(now * 0.0014) * 0.05;
+        keyLight.intensity = 46 + Math.sin(now * 0.0015) * 2.0;
       } else {
-        keyLight.intensity = 47 + Math.sin(now * 0.0014) * 2.2;
+        keyLight.intensity = 46 + Math.sin(now * 0.0014) * 2.0;
       }
 
       renderer.render(scene, camera);
@@ -405,14 +466,14 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
       [outerGeo, innerGeo, rimGeo, baseGeo, bandTopGeo, bandBotGeo, stickGeo, heroStickGeo].forEach(
         (g) => g.dispose()
       );
-      [outerBambooMat, innerBambooMat, bronzeMat, plainStickMat, heroMat].forEach((m) =>
-        m.dispose()
+      [outerBambooMat, innerBambooMat, bronzeMat, plainStickMat, heroSideMat, heroFrontMat].forEach(
+        (m) => m.dispose()
       );
       bambooTex.map.dispose();
       bambooTex.bumpMap.dispose();
       bambooTex.roughnessMap.dispose();
       plainStickTex.dispose();
-      heroMat.map?.dispose();
+      heroFrontMat.map?.dispose();
       envTex.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
@@ -422,22 +483,23 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 每次抽签触发动画并重绘英雄签面签号
+  // 触发新一轮摇签 -> 上方倒出 -> 定格
   useEffect(() => {
     if (drawTrigger === 0 || !refs.current) return;
     const st = refs.current;
 
-    const nextTex = createLotStickTexture(lotNumberText);
-    st.heroMat.map?.dispose();
-    st.heroMat.map = nextTex;
-    st.heroMat.needsUpdate = true;
+    const nextTex = createLotStickTexture(lotNumberText, lotGradeText);
+    st.heroFrontMat.map?.dispose();
+    st.heroFrontMat.map = nextTex;
+    st.heroFrontMat.needsUpdate = true;
 
-    st.heroStick.position.set(0, 1.48, 0.08);
-    st.heroStick.rotation.set(0.06, 0, -0.04);
+    st.heroStick.visible = false;
+    st.frozen = false;
+    st.ejectFired = false;
+    st.settledFired = false;
     st.animStart = performance.now();
-    st.dropFired = false;
     st.animating = true;
-  }, [drawTrigger, lotNumberText]);
+  }, [drawTrigger, lotNumberText, lotGradeText]);
 
   return (
     <div
