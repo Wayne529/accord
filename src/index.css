@@ -57,6 +57,19 @@
   scrollbar-width: none;
 }
 
+/* iOS 桌面 PWA 顶部/底部安全区适配（避免被灵动岛、刘海与底部横条遮挡） */
+.safe-header {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
+}
+
+.safe-nav {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+}
+
+.safe-toast-top {
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+}
+
 @keyframes fadeUpSlow {
   0% {
     opacity: 0;

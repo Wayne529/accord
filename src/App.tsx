@@ -58,9 +58,9 @@ export const App: React.FC = () => {
     <div className="min-h-[100dvh] flex flex-col altar-backdrop altar-grain text-[#EFE9DC]">
       <PwaUpdatePrompt />
 
-      {/* 极简透明顶栏 */}
-      <header className="w-full max-w-md mx-auto px-6 pt-[max(1.1rem,env(safe-area-inset-top))] pb-3 flex items-center justify-between">
-        <div className="flex items-baseline gap-2.5">
+      {/* 极简透明顶栏（完整避开 iOS 灵动岛/状态栏并扩大触控热区） */}
+      <header className="relative z-30 w-full max-w-md mx-auto px-5 safe-header pb-2.5 flex items-center justify-between">
+        <div className="flex items-baseline gap-2.5 pl-1">
           <h1 className="font-serif-cn text-[22px] font-semibold tracking-[0.26em] text-[#F2ECE0]">
             顺意
           </h1>
@@ -69,21 +69,21 @@ export const App: React.FC = () => {
           </span>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => setSoundEnabled((v) => !v)}
             aria-label={soundEnabled ? '关闭音效' : '开启音效'}
-            className={`transition-colors cursor-pointer ${
+            className={`p-2 transition-colors cursor-pointer ${
               soundEnabled
                 ? 'text-stone-300 hover:text-[#DFC186]'
                 : 'text-stone-600 hover:text-stone-400'
             }`}
           >
             {soundEnabled ? (
-              <Volume2 className="w-[18px] h-[18px] stroke-[1.6]" />
+              <Volume2 className="w-[19px] h-[19px] stroke-[1.6]" />
             ) : (
-              <VolumeX className="w-[18px] h-[18px] stroke-[1.6]" />
+              <VolumeX className="w-[19px] h-[19px] stroke-[1.6]" />
             )}
           </button>
 
@@ -91,24 +91,24 @@ export const App: React.FC = () => {
             type="button"
             onClick={handleToggleShake}
             aria-label={shakeEnabled ? '关闭摇一摇' : '开启摇一摇'}
-            className={`transition-colors cursor-pointer ${
+            className={`p-2 transition-colors cursor-pointer ${
               shakeEnabled
                 ? 'text-[#DFC186]'
                 : 'text-stone-500 hover:text-stone-300'
             }`}
           >
-            <Smartphone className="w-[18px] h-[18px] stroke-[1.6]" />
+            <Smartphone className="w-[19px] h-[19px] stroke-[1.6]" />
           </button>
 
           <button
             type="button"
             onClick={() => setHistoryOpen(true)}
             aria-label="查看历史记录"
-            className="relative text-stone-300 hover:text-[#DFC186] transition-colors cursor-pointer"
+            className="relative p-2 text-stone-300 hover:text-[#DFC186] transition-colors cursor-pointer"
           >
-            <Clock className="w-[18px] h-[18px] stroke-[1.6]" />
+            <Clock className="w-[19px] h-[19px] stroke-[1.6]" />
             {records.length > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-[#C8A96E]" />
+              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#C8A96E]" />
             )}
           </button>
         </div>
@@ -137,10 +137,10 @@ export const App: React.FC = () => {
         />
       </main>
 
-      {/* 极简底部器物切换栏（自适应模块数量，暖金细线指示） */}
+      {/* 极简底部器物切换栏（自适应模块数量，暖金细线指示，避开 iOS 底部横条） */}
       <nav
         aria-label="器物切换"
-        className="w-full max-w-md mx-auto px-6 pt-1 pb-[max(1rem,env(safe-area-inset-bottom))]"
+        className="relative z-30 w-full max-w-md mx-auto px-6 pt-1 safe-nav"
       >
         <div
           className="grid border-t border-stone-800/80 pt-2"

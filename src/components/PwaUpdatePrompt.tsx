@@ -15,7 +15,7 @@ export const PwaUpdatePrompt: React.FC = () => {
   if (!needRefresh) return null;
 
   return (
-    <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-stone-900/95 dark:bg-stone-100/95 text-stone-50 dark:text-stone-900 px-4 py-3 shadow-xl flex items-center justify-between gap-3 backdrop-blur-md">
+    <div className="fixed safe-toast-top left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-stone-900/95 dark:bg-stone-100/95 text-stone-50 dark:text-stone-900 px-4 py-3 shadow-xl flex items-center justify-between gap-3 backdrop-blur-md">
       <div className="flex items-center gap-2.5 text-xs">
         <RefreshCw className="w-4 h-4 shrink-0" />
         <span>发现「顺意」新版本，点击即可更新</span>
