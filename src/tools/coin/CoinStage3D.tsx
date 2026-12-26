@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { createCoinEdgeBump } from '../../shared/textures';
+import { randomFloat } from '../../shared/random';
 
 export type CoinSide = 'heads' | 'tails';
 
@@ -280,11 +281,15 @@ export const CoinStage3D: React.FC<CoinStage3DProps> = ({
     st.startRotX = currentX;
     st.endRotX = currentX + baseTurns + deltaToTarget;
     st.startRotY = st.coin.rotation.y;
-    st.endRotY = st.coin.rotation.y + (Math.random() - 0.5) * 0.6;
+    // 空中带 1~2 圈水平自旋 + 0°~360° 完全随机落地人物朝向
+    st.endRotY =
+      st.coin.rotation.y +
+      Math.PI * 2 * (1 + Math.floor(randomFloat() * 2)) +
+      randomFloat() * Math.PI * 2;
     st.startPosX = st.coin.position.x;
     st.startPosZ = st.coin.position.z;
-    st.endPosX = (Math.random() - 0.5) * 0.35;
-    st.endPosZ = (Math.random() - 0.5) * 0.35;
+    st.endPosX = (randomFloat() - 0.5) * 0.42;
+    st.endPosZ = (randomFloat() - 0.5) * 0.42;
 
     st.animStart = performance.now();
     st.landFired = false;
