@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Volume2, VolumeX, Smartphone, Clock } from 'lucide-react';
 import { TOOL_REGISTRY } from './tools/registry';
 import { useHistory } from './shared/history';
 import { useShake } from './shared/useShake';
 import { HistoryDrawer } from './components/HistoryDrawer';
 import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
+import { DynamicPill, type PillState } from './components/DynamicPill';
+import type { PillTriggerPayload } from './tools/types';
 
 const SOUND_KEY = 'shunyi_sound_v1';
 
@@ -20,8 +22,49 @@ export const App: React.FC = () => {
     }
   });
   const [shakeEnabled, setShakeEnabled] = useState<boolean>(false);
-  const [shakeHint, setShakeHint] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState<boolean>(false);
+  const [pill, setPill] = useState<PillState>({
+    visible: false,
+    mode: 'result',
+    title: '',
+    tone: 'gold',
+  });
+  const pillTimerRef = useRef<number | null>(null);
+
+  const showPill = useCallback((payload: PillTriggerPayload) => {
+    if (pillTimerRef.current) {
+      window.clearTimeout(pillTimerRef.current);
+      pillTimerRef.current = null;
+    }
+    setPill({
+      visible: true,
+      mode: payload.mode,
+      title: payload.title,
+      subtitle: payload.subtitle,
+      tone: payload.tone ?? 'gold',
+    });
+
+    if (payload.mode === 'result') {
+      const wait = payload.durationMs ?? 2400;
+      pillTimerRef.current = window.setTimeout(() => {
+        setPill((prev) => ({ ...prev, visible: false }));
+      }, wait);
+    }
+  }, []);
+
+  const dismissPill = useCallback(() => {
+    if (pillTimerRef.current) {
+      window.clearTimeout(pillTimerRef.current);
+      pillTimerRef.current = null;
+    }
+    setPill((prev) => ({ ...prev, visible: false }));
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (pillTimerRef.current) window.clearTimeout(pillTimerRef.current);
+    };
+  }, []);
 
   const { records, addRecord, clearHistory } = useHistory();
   const { requestPermission } = useShake(() => {}, false);
@@ -41,21 +84,33 @@ export const App: React.FC = () => {
   const handleToggleShake = async () => {
     if (shakeEnabled) {
       setShakeEnabled(false);
-      setShakeHint(null);
+      showPill({ mode: 'result', title: '摇一摇已关闭', tone: 'silver', durationMs: 1600 });
       return;
     }
     const granted = await requestPermission();
     if (granted) {
       setShakeEnabled(true);
-      setShakeHint(null);
+      showPill({
+        mode: 'result',
+        title: '摇一摇已开启',
+        subtitle: '晃动手机即可起掷',
+        tone: 'gold',
+        durationMs: 2200,
+      });
     } else {
-      setShakeHint('当前设备不支持或未授予摇一摇权限');
-      window.setTimeout(() => setShakeHint(null), 2600);
+      showPill({
+        mode: 'result',
+        title: '未开启摇一摇',
+        subtitle: '当前设备不支持或未授权',
+        tone: 'silver',
+        durationMs: 2400,
+      });
     }
   };
 
   return (
     <div className="min-h-[100dvh] flex flex-col altar-backdrop altar-grain text-[#EFE9DC]">
+      <DynamicPill pill={pill} onDismiss={dismissPill} />
       <PwaUpdatePrompt />
 
       {/* 极简透明顶栏（完整避开 iOS 灵动岛/状态栏并扩大触控热区） */}
@@ -72,7 +127,18 @@ export const App: React.FC = () => {
         <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={() => setSoundEnabled((v) => !v)}
+            onClick={() => {
+              setSoundEnabled((v) => {
+                const next = !v;
+                showPill({
+                  mode: 'result',
+                  title: next ? '音效已开启' : '已静音',
+                  tone: next ? 'gold' : 'silver',
+                  durationMs: 1500,
+                });
+                return next;
+              });
+            }}
             aria-label={soundEnabled ? '关闭音效' : '开启音效'}
             className={`p-2 transition-colors cursor-pointer ${
               soundEnabled
@@ -114,20 +180,13 @@ export const App: React.FC = () => {
         </div>
       </header>
 
-      {shakeHint && (
-        <div className="w-full max-w-md mx-auto px-6 pb-2">
-          <div className="text-center text-[11px] tracking-[0.12em] py-1.5 border border-[#C8A96E]/30 text-[#DFC186]">
-            {shakeHint}
-          </div>
-        </div>
-      )}
-
       {/* 主内容区 */}
       <main className="flex-1 flex flex-col">
         <ActiveComponent
           soundEnabled={soundEnabled}
           shakeEnabled={shakeEnabled}
           onRecord={addRecord}
+          onPill={showPill}
           presetQuestion={presetQuestion}
           onConsumePreset={() => setPresetQuestion(undefined)}
           onNavigateTool={(toolId, nextQuestion) => {

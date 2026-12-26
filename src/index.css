@@ -70,6 +70,18 @@
   top: calc(env(safe-area-inset-top, 0px) + 16px);
 }
 
+.safe-pill-top {
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+}
+
+.dynamic-pill-spring {
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1.28, 0.36, 1),
+    opacity 0.24s ease-out,
+    padding 0.32s cubic-bezier(0.22, 1.28, 0.36, 1),
+    border-color 0.28s ease;
+}
+
 @keyframes fadeUpSlow {
   0% {
     opacity: 0;
