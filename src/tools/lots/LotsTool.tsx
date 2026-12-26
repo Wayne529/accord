@@ -21,6 +21,7 @@ export const LotsTool: React.FC<ToolProps> = ({
   soundEnabled,
   shakeEnabled,
   onRecord,
+  onIsland,
   onNavigateTool,
 }) => {
   const [drawTrigger, setDrawTrigger] = useState(0);
@@ -46,13 +47,24 @@ export const LotsTool: React.FC<ToolProps> = ({
     setDrawTrigger((n) => n + 1);
     haptics.light();
     playBambooShakeSound(soundEnabled);
-  }, [phase, soundEnabled]);
+    onIsland?.({ mode: 'loading', shortLabel: '摇签', title: '诚心摇签', tone: 'gold' });
+  }, [phase, soundEnabled, onIsland]);
 
   const handleEject = useCallback(() => {
     setPhase('frozen');
     playLotDropSound(soundEnabled);
     haptics.medium();
-  }, [soundEnabled]);
+    const lot = pendingLotRef.current;
+    if (lot) {
+      onIsland?.({
+        mode: 'result',
+        title: `${lot.cnNum} · ${lot.title}`,
+        subtitle: lot.grade,
+        tone: lot.grade === '上上签' ? 'vermilion' : lot.tone === 'negative' ? 'silver' : 'gold',
+        durationMs: 2600,
+      });
+    }
+  }, [soundEnabled, onIsland]);
 
   const handleSettled = useCallback(() => {
     const lot = pendingLotRef.current;

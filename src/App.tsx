@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Volume2, VolumeX, Smartphone, Clock } from 'lucide-react';
 import { TOOL_REGISTRY } from './tools/registry';
 import { useHistory } from './shared/history';
 import { useShake } from './shared/useShake';
 import { HistoryDrawer } from './components/HistoryDrawer';
 import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
+import { DynamicIsland, type IslandState } from './components/DynamicIsland';
+import type { IslandTriggerPayload } from './tools/types';
 
 const SOUND_KEY = 'shunyi_sound_v1';
 
@@ -22,6 +24,49 @@ export const App: React.FC = () => {
   const [shakeEnabled, setShakeEnabled] = useState<boolean>(false);
   const [shakeHint, setShakeHint] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState<boolean>(false);
+  const [island, setIsland] = useState<IslandState>({
+    visible: false,
+    mode: 'result',
+    title: '',
+    tone: 'gold',
+  });
+  const islandTimerRef = useRef<number | null>(null);
+
+  const triggerIsland = useCallback((payload: IslandTriggerPayload) => {
+    if (islandTimerRef.current) {
+      window.clearTimeout(islandTimerRef.current);
+      islandTimerRef.current = null;
+    }
+    setIsland({
+      visible: true,
+      mode: payload.mode,
+      shortLabel: payload.shortLabel,
+      title: payload.title,
+      subtitle: payload.subtitle,
+      tone: payload.tone ?? 'gold',
+    });
+
+    if (payload.mode === 'result') {
+      const wait = payload.durationMs ?? 2400;
+      islandTimerRef.current = window.setTimeout(() => {
+        setIsland((prev) => ({ ...prev, visible: false }));
+      }, wait);
+    }
+  }, []);
+
+  const dismissIsland = useCallback(() => {
+    if (islandTimerRef.current) {
+      window.clearTimeout(islandTimerRef.current);
+      islandTimerRef.current = null;
+    }
+    setIsland((prev) => ({ ...prev, visible: false }));
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (islandTimerRef.current) window.clearTimeout(islandTimerRef.current);
+    };
+  }, []);
 
   const { records, addRecord, clearHistory } = useHistory();
   const { requestPermission } = useShake(() => {}, false);
@@ -56,6 +101,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-[100dvh] flex flex-col altar-backdrop altar-grain text-[#EFE9DC]">
+      <DynamicIsland island={island} onDismiss={dismissIsland} />
       <PwaUpdatePrompt />
 
       {/* 极简透明顶栏（完整避开 iOS 灵动岛/状态栏并扩大触控热区） */}
@@ -128,6 +174,7 @@ export const App: React.FC = () => {
           soundEnabled={soundEnabled}
           shakeEnabled={shakeEnabled}
           onRecord={addRecord}
+          onIsland={triggerIsland}
           presetQuestion={presetQuestion}
           onConsumePreset={() => setPresetQuestion(undefined)}
           onNavigateTool={(toolId, nextQuestion) => {

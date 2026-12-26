@@ -17,6 +17,7 @@ interface HogwartsQuizProps extends ToolProps {
 export const HogwartsQuiz: React.FC<HogwartsQuizProps> = ({
   soundEnabled,
   onRecord,
+  onIsland,
   onBack,
 }) => {
   const [stepIndex, setStepIndex] = useState(0);
@@ -39,12 +40,21 @@ export const HogwartsQuiz: React.FC<HogwartsQuizProps> = ({
       setAnswers(nextAnswers);
       setResult(computed);
       setPhase('ceremony');
+      onIsland?.({ mode: 'loading', shortLabel: '分院', title: '分院帽思考中', tone: 'gold' });
     }
   };
 
   const handleCeremonyDone = () => {
     if (!result) return;
     setPhase('result');
+
+    onIsland?.({
+      mode: 'result',
+      title: result.winner.name,
+      subtitle: `${result.percentages[0].percent}% 契合`,
+      tone: result.winner.id === 'gryffindor' ? 'vermilion' : 'gold',
+      durationMs: 2600,
+    });
 
     onRecord({
       toolId: 'quiz',

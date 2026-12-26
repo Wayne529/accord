@@ -14,6 +14,7 @@ import type { ToolProps } from '../types';
 export const DreamTool: React.FC<ToolProps> = ({
   soundEnabled,
   onRecord,
+  onIsland,
   onNavigateTool,
 }) => {
   const [dreamText, setDreamText] = useState('');
@@ -40,6 +41,7 @@ export const DreamTool: React.FC<ToolProps> = ({
     setAnalyzing(true);
     haptics.light();
     playMagicWhisperSound(soundEnabled);
+    onIsland?.({ mode: 'loading', shortLabel: '观梦', title: '观梦起象', tone: 'gold' });
 
     if (timerRef.current) window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => {
@@ -47,6 +49,14 @@ export const DreamTool: React.FC<ToolProps> = ({
       setAnalysis(res);
       setAnalyzing(false);
       haptics.medium();
+
+      onIsland?.({
+        mode: 'result',
+        title: res.headline,
+        subtitle: res.omen,
+        tone: res.omen === '吉兆' ? 'gold' : res.omen === '警示' ? 'vermilion' : 'silver',
+        durationMs: 2400,
+      });
 
       onRecord({
         toolId: 'dream',
