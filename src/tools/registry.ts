@@ -3,6 +3,7 @@ import { JiaobeiTool } from './jiaobei/JiaobeiTool';
 import { CoinTool } from './coin/CoinTool';
 import { LotsTool } from './lots/LotsTool';
 import { ZiweiTool } from './ziwei/ZiweiTool';
+import { DreamTool } from './dream/DreamTool';
 import { QuizHubTool } from './quiz/QuizHubTool';
 
 /**
@@ -41,6 +42,14 @@ export const TOOL_REGISTRY: ToolModule[] = [
     subtitle: '星曜布盘，洞见格局',
     accent: 'gold',
     Component: ZiweiTool,
+  },
+  {
+    id: 'dream',
+    name: '解梦占卜',
+    shortName: '解梦',
+    subtitle: '夜梦观心，古意映照',
+    accent: 'gold',
+    Component: DreamTool,
   },
   {
     id: 'quiz',

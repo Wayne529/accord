@@ -199,7 +199,7 @@ export const App: React.FC = () => {
       {/* 极简底部器物切换栏（自适应模块数量，暖金细线指示，避开 iOS 底部横条） */}
       <nav
         aria-label="器物切换"
-        className="relative z-30 w-full max-w-md mx-auto px-6 pt-1 safe-nav"
+        className="relative z-30 w-full max-w-md mx-auto px-3 pt-1 safe-nav"
       >
         <div
           className="grid border-t border-stone-800/80 pt-2"
@@ -215,7 +215,7 @@ export const App: React.FC = () => {
                 className="relative py-2 flex flex-col items-center gap-1.5 cursor-pointer group"
               >
                 <span
-                  className={`font-serif-cn text-[13px] tracking-[0.2em] transition-colors ${
+                  className={`font-serif-cn text-[12.5px] tracking-[0.14em] whitespace-nowrap transition-colors ${
                     active
                       ? 'text-[#EFE9DC]'
                       : 'text-stone-500 group-hover:text-stone-300'
@@ -225,7 +225,7 @@ export const App: React.FC = () => {
                 </span>
                 <span
                   className={`h-[1.5px] transition-all duration-300 ${
-                    active ? 'w-7 bg-[#C8A96E]' : 'w-0 bg-transparent'
+                    active ? 'w-5 bg-[#C8A96E]' : 'w-0 bg-transparent'
                   }`}
                 />
               </button>
