@@ -14,7 +14,6 @@ import type { ToolProps } from '../types';
 export const DreamTool: React.FC<ToolProps> = ({
   soundEnabled,
   onRecord,
-  onPill,
   onNavigateTool,
 }) => {
   const [dreamText, setDreamText] = useState('');
@@ -41,12 +40,6 @@ export const DreamTool: React.FC<ToolProps> = ({
     setAnalyzing(true);
     haptics.light();
     playMagicWhisperSound(soundEnabled);
-    onPill?.({
-      mode: 'loading',
-      title: '观梦起象',
-      subtitle: '解析潜意识与古意',
-      tone: 'gold',
-    });
 
     if (timerRef.current) window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => {
@@ -54,14 +47,6 @@ export const DreamTool: React.FC<ToolProps> = ({
       setAnalysis(res);
       setAnalyzing(false);
       haptics.medium();
-
-      onPill?.({
-        mode: 'result',
-        title: res.headline,
-        subtitle: res.matchedSymbols.length > 0 ? `命中 ${res.matchedSymbols.length} 个意象` : '潜意识观心',
-        tone: res.omen === '吉兆' ? 'gold' : res.omen === '警示' ? 'vermilion' : 'silver',
-        durationMs: 2600,
-      });
 
       onRecord({
         toolId: 'dream',
@@ -80,13 +65,6 @@ export const DreamTool: React.FC<ToolProps> = ({
     try {
       await navigator.clipboard.writeText(analysis.copyText);
       setCopied(true);
-      onPill?.({
-        mode: 'result',
-        title: '已复制解梦记录',
-        subtitle: '可粘贴给 AI 进一步深解',
-        tone: 'gold',
-        durationMs: 2000,
-      });
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
       // ignore

@@ -21,7 +21,6 @@ export const CoinTool: React.FC<ToolProps> = ({
   soundEnabled,
   shakeEnabled,
   onRecord,
-  onPill,
 }) => {
   const [side, setSide] = useState<CoinSide>('heads');
   const [flipTrigger, setFlipTrigger] = useState(0);
@@ -45,8 +44,7 @@ export const CoinTool: React.FC<ToolProps> = ({
     setFlipTrigger((n) => n + 1);
     haptics.light();
     playCoinTossSound(soundEnabled);
-    onPill?.({ mode: 'loading', title: '一念起落', tone: 'gold' });
-  }, [flipping, soundEnabled, onPill]);
+  }, [flipping, soundEnabled]);
 
   const handleLand = useCallback(() => {
     playCoinLandSound(soundEnabled);
@@ -71,14 +69,6 @@ export const CoinTool: React.FC<ToolProps> = ({
     const hText = headsLabel.trim() || '正面';
     const tText = tailsLabel.trim() || '反面';
 
-    onPill?.({
-      mode: 'result',
-      title: resSide === 'heads' ? hText : tText,
-      subtitle: resSide === 'heads' ? '阿波罗 · 阳面' : '赫拉克勒斯 · 阴面',
-      tone: resSide === 'heads' ? 'gold' : 'silver',
-      durationMs: 2400,
-    });
-
     onRecord({
       toolId: 'coin',
       toolName: '抛硬币',
@@ -87,7 +77,7 @@ export const CoinTool: React.FC<ToolProps> = ({
       tone: resSide === 'heads' ? 'positive' : 'neutral',
       detail: `${hText} / ${tText}`,
     });
-  }, [headsLabel, tailsLabel, onRecord, onPill]);
+  }, [headsLabel, tailsLabel, onRecord]);
 
   useShake(handleFlip, shakeEnabled);
 

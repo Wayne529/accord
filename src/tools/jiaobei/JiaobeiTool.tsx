@@ -112,7 +112,6 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
   soundEnabled,
   shakeEnabled,
   onRecord,
-  onPill,
   presetQuestion,
   onConsumePreset,
 }) => {
@@ -172,8 +171,7 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
     setTossing(true);
     setTossTrigger((n) => n + 1);
     haptics.light();
-    onPill?.({ mode: 'loading', title: '诚心起掷', tone: 'vermilion' });
-  }, [tossing, tripleMode, streak, tripleDone, onPill]);
+  }, [tossing, tripleMode, streak, tripleDone]);
 
   const handleLand = useCallback(() => {
     playJiaobeiSound(soundEnabled);
@@ -207,24 +205,6 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
       pending.isBroken
     );
 
-    onPill?.({
-      mode: 'result',
-      title: pending.isTripleDone ? '三圣圆满' : g.label,
-      subtitle:
-        tripleMode && pending.res === 'sheng'
-          ? `连圣 ${pending.nextStreak}/3`
-          : g.facesDesc.split(' · ')[0],
-      tone:
-        pending.res === 'sheng'
-          ? pending.isTripleDone
-            ? 'gold'
-            : 'vermilion'
-          : pending.res === 'xiao'
-            ? 'gold'
-            : 'silver',
-      durationMs: 2600,
-    });
-
     onRecord({
       toolId: 'jiaobei',
       toolName: '掷圣杯',
@@ -237,7 +217,7 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
       question: question.trim() || undefined,
       detail: g.actionTitle,
     });
-  }, [tripleMode, question, onRecord, onPill]);
+  }, [tripleMode, question, onRecord]);
 
   useShake(handleToss, shakeEnabled);
 

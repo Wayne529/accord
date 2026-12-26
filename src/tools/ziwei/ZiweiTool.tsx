@@ -47,7 +47,7 @@ function loadProfiles(): ZiweiProfile[] {
 
 type AnalysisSubTab = 'yearly' | 'pattern' | 'dimensions';
 
-export const ZiweiTool: React.FC<ToolProps> = ({ onRecord, onPill }) => {
+export const ZiweiTool: React.FC<ToolProps> = ({ onRecord }) => {
   const [profiles, setProfiles] = useState<ZiweiProfile[]>(loadProfiles);
   const [activeId, setActiveId] = useState<string>(() => loadProfiles()[0].id);
   const [showFormModal, setShowFormModal] = useState(false);
@@ -168,14 +168,6 @@ export const ZiweiTool: React.FC<ToolProps> = ({ onRecord, onPill }) => {
     setSelectedPalaceIndex(null);
     setShowFormModal(false);
 
-    onPill?.({
-      mode: 'result',
-      title: `已排盘 · ${newProfile.name}`,
-      subtitle: `${newProfile.gender} · ${SHICHEN_OPTIONS[newProfile.timeIndex]?.label ?? ''}`,
-      tone: 'gold',
-      durationMs: 2200,
-    });
-
     onRecord({
       toolId: 'ziwei',
       toolName: '紫微盘',
@@ -201,13 +193,6 @@ export const ZiweiTool: React.FC<ToolProps> = ({ onRecord, onPill }) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      onPill?.({
-        mode: 'result',
-        title: '已复制命盘',
-        subtitle: '可直接粘贴至 AI 深度追问',
-        tone: 'gold',
-        durationMs: 2200,
-      });
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
       // ignore
