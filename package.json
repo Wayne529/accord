@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@types/three": "^0.188.0",
+    "iztro": "^2.7.1",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

@@ -2,10 +2,11 @@ import type { ToolModule } from './types';
 import { JiaobeiTool } from './jiaobei/JiaobeiTool';
 import { CoinTool } from './coin/CoinTool';
 import { LotsTool } from './lots/LotsTool';
+import { ZiweiTool } from './ziwei/ZiweiTool';
 
 /**
  * 「顺意 · Accord」工具注册表
- * 后续扩展紫微斗数、电子木鱼、塔罗等玩法，只需在此追加模块即可自动出现在导航中。
+ * 后续扩展电子木鱼、塔罗等玩法，只需在此追加模块即可自动出现在导航中。
  */
 export const TOOL_REGISTRY: ToolModule[] = [
   {
@@ -31,5 +32,13 @@ export const TOOL_REGISTRY: ToolModule[] = [
     subtitle: '古寺摇竹，指点迷津',
     accent: 'gold',
     Component: LotsTool,
+  },
+  {
+    id: 'ziwei',
+    name: '紫微盘',
+    shortName: '紫微',
+    subtitle: '星曜布盘，洞见格局',
+    accent: 'gold',
+    Component: ZiweiTool,
   },
 ];
