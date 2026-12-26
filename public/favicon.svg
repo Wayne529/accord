@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B83B2A" />
+      <stop offset="100%" stop-color="#8C2318" />
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBF3E0" />
+      <stop offset="100%" stop-color="#E6C994" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="url(#gold)" stroke-opacity="0.32" stroke-width="4" />
+  <!-- Left crescent (Jiaobei convex) -->
+  <path d="M188 144 C118 182 108 310 176 368 C196 384 220 374 214 348 C200 288 202 220 220 164 C226 144 204 134 188 144 Z" fill="url(#gold)" />
+  <!-- Right crescent (Jiaobei flat/hollow outline accent) -->
+  <path d="M324 144 C394 182 404 310 336 368 C316 384 292 374 298 348 C312 288 310 220 292 164 C286 144 308 134 324 144 Z" fill="url(#gold)" fill-opacity="0.22" stroke="url(#gold)" stroke-width="14" stroke-linejoin="round" />
+  <!-- Center subtle dot -->
+  <circle cx="256" cy="256" r="14" fill="url(#gold)" />
+</svg>

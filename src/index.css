@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #0e0d0c;
+    color: #efe9dc;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    font-family:
+      -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+      "Helvetica Neue", sans-serif;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  input,
+  textarea {
+    user-select: text;
+  }
+}
+
+.font-serif-cn {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+}
+
+/* 深墨暖光沉浸案台背景 */
+.altar-backdrop {
+  background:
+    radial-gradient(ellipse 80% 52% at 50% 42%, rgba(74, 52, 34, 0.36) 0%, rgba(22, 18, 15, 0.92) 58%, #0b0a09 100%);
+}
+
+/* 极细微纸石颗粒噪点，增加真实器物氛围 */
+.altar-grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: radial-gradient(#efe9dc 0.55px, transparent 0.55px);
+  background-size: 16px 16px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fadeUpSlow {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUpSlow 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
