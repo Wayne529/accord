@@ -3,6 +3,7 @@ import { JiaobeiTool } from './jiaobei/JiaobeiTool';
 import { CoinTool } from './coin/CoinTool';
 import { LotsTool } from './lots/LotsTool';
 import { ZiweiTool } from './ziwei/ZiweiTool';
+import { QuizHubTool } from './quiz/QuizHubTool';
 
 /**
  * 「顺意 · Accord」工具注册表
@@ -40,5 +41,13 @@ export const TOOL_REGISTRY: ToolModule[] = [
     subtitle: '星曜布盘，洞见格局',
     accent: 'gold',
     Component: ZiweiTool,
+  },
+  {
+    id: 'quiz',
+    name: '趣味测试',
+    shortName: '趣测',
+    subtitle: '魔法分院，照见本心',
+    accent: 'gold',
+    Component: QuizHubTool,
   },
 ];

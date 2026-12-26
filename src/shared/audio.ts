@@ -144,3 +144,54 @@ export function playLotDropSound(enabled: boolean) {
   playWoodKnock(ctx, now + 0.09, 980, 0.14);
 }
 
+/** 分院帽思考时的神秘星尘琶音 */
+export function playMagicWhisperSound(enabled: boolean) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // 经典神秘小调钟琴琶音（E4 - G4 - B4 - A4 - G4 - D5 - C5）
+  const notes = [329.63, 392.0, 493.88, 440.0, 392.0, 587.33, 523.25];
+  notes.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    const start = now + i * 0.24;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(0.08, start + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.58);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.62);
+  });
+}
+
+/** 分院帽宣判瞬间：恢弘温暖的魔法和弦 */
+export function playSortingRevealSound(enabled: boolean) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // 饱满大三和弦叠八度（C4 - E4 - G4 - B4 - C5）
+  const chord = [261.63, 329.63, 392.0, 493.88, 523.25];
+  chord.forEach((freq, idx) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = idx < 2 ? 'triangle' : 'sine';
+    const start = now + idx * 0.035;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(0.11 / (idx * 0.22 + 1), start + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.35);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 1.4);
+  });
+}
+
+

@@ -215,13 +215,13 @@ export const App: React.FC = () => {
                 className="relative py-2 flex flex-col items-center gap-1.5 cursor-pointer group"
               >
                 <span
-                  className={`font-serif-cn text-sm tracking-[0.26em] transition-colors ${
+                  className={`font-serif-cn text-[13px] tracking-[0.2em] transition-colors ${
                     active
                       ? 'text-[#EFE9DC]'
                       : 'text-stone-500 group-hover:text-stone-300'
                   }`}
                 >
-                  {tool.name}
+                  {TOOL_REGISTRY.length >= 5 ? tool.shortName : tool.name}
                 </span>
                 <span
                   className={`h-[1.5px] transition-all duration-300 ${
