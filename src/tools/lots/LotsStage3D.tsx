@@ -101,11 +101,11 @@ function createLotStickTexture(label?: string, grade?: string): THREE.CanvasText
   if (grade) {
     const shortGrade = grade.replace('签', '');
     ctx.save();
-    // 底部朱砂印章落款
+    // 底部朱砂印章落款（留足底端原竹余白）
     const boxW = 112;
     const boxH = 148;
     const bx = (w - boxW) / 2;
-    const by = h - 220;
+    const by = h - 252;
     ctx.strokeStyle = '#9A2B1D';
     ctx.lineWidth = 5;
     ctx.strokeRect(bx, by, boxW, boxH);
@@ -435,28 +435,28 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
             s.mesh.position.y = THREE.MathUtils.lerp(s.mesh.position.y, s.baseY, 0.2);
           });
 
-          // 命中之签从筒口上方优雅倒出，飞向画面正中央 (0, 0.96, 2.55) 单独悬浮定格
-          const arcY = Math.sin(u * Math.PI) * 0.62;
+          // 命中之签从筒口上方优雅倒出，飞向画面视觉正中央 (0, 1.32, 2.05) 完整悬浮定格
+          const arcY = Math.sin(u * Math.PI) * 0.56;
           st.heroStick.position.set(
             THREE.MathUtils.lerp(0.05, 0, ease),
-            THREE.MathUtils.lerp(0.68, 0.96, ease) + arcY,
-            THREE.MathUtils.lerp(0.1, 2.55, ease)
+            THREE.MathUtils.lerp(0.68, 1.32, ease) + arcY,
+            THREE.MathUtils.lerp(0.1, 2.05, ease)
           );
           st.heroStick.rotation.set(
             THREE.MathUtils.lerp(0.42, -0.05, ease),
             THREE.MathUtils.lerp(Math.PI * 2, 0.03, ease),
             THREE.MathUtils.lerp(-0.2, -0.03, ease)
           );
-          const sc = THREE.MathUtils.lerp(0.42, 1.04, ease);
+          const sc = THREE.MathUtils.lerp(0.42, 0.94, ease);
           st.heroStick.scale.set(sc, sc, sc);
         } else {
-          // 阶段 3：签筒完全隐退，整屏仅留这一根命中灵签独自悬浮定格特写
+          // 阶段 3：签筒完全隐退，整屏仅留这一根命中灵签完整悬浮定格于画面正中
           st.frozen = true;
           st.cylinderGroup.visible = false;
           st.shadowMat.opacity = 0;
-          st.heroStick.position.set(0, 0.96 + Math.sin(now * 0.002) * 0.028, 2.55);
+          st.heroStick.position.set(0, 1.32 + Math.sin(now * 0.002) * 0.025, 2.05);
           st.heroStick.rotation.set(-0.05, Math.sin(now * 0.0014) * 0.06, -0.03);
-          st.heroStick.scale.set(1.04, 1.04, 1.04);
+          st.heroStick.scale.set(0.94, 0.94, 0.94);
 
           if (!st.settledFired && elapsed >= POPUP_AT) {
             st.settledFired = true;
@@ -466,7 +466,7 @@ export const LotsStage3D: React.FC<LotsStage3DProps> = ({
         }
       } else if (st && st.frozen && st.heroStick.visible) {
         // 结果弹出后或收起看签时，独签保持纯粹微光悬浮呼吸
-        st.heroStick.position.y = 0.96 + Math.sin(now * 0.002) * 0.028;
+        st.heroStick.position.y = 1.32 + Math.sin(now * 0.002) * 0.025;
         st.heroStick.rotation.y = Math.sin(now * 0.0014) * 0.06;
         keyLight.intensity = 46 + Math.sin(now * 0.0015) * 2.0;
       } else {
