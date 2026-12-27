@@ -68,6 +68,19 @@ export const App: React.FC = () => {
     }
   }, [soundEnabled]);
 
+  // iOS 桌面 PWA 独立模式标记（配合 CSS 100lvh 彻底消除底部空白区）
+  useEffect(() => {
+    const isIosStandalone =
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true ||
+      window.matchMedia('(display-mode: standalone)').matches;
+    if (isIosStandalone) {
+      document.documentElement.classList.add('ios-standalone');
+    }
+    return () => {
+      document.documentElement.classList.remove('ios-standalone');
+    };
+  }, []);
+
   const activeTool =
     TOOL_REGISTRY.find((t) => t.id === activeToolId) ?? TOOL_REGISTRY[0];
   const ActiveComponent = activeTool.Component;
@@ -97,7 +110,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 overflow-hidden flex flex-col altar-backdrop altar-grain text-[#EFE9DC]">
+    <div className="app-shell relative altar-backdrop altar-grain text-[#EFE9DC]">
       <PwaUpdatePrompt />
 
       {/* 极简透明顶栏（固定顶部） */}

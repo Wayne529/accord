@@ -4,8 +4,6 @@
   html,
   body,
   #root {
-    position: fixed;
-    inset: 0;
     width: 100%;
     height: 100%;
     margin: 0;
@@ -30,6 +28,34 @@
   textarea {
     user-select: text;
   }
+}
+
+/* 根容器高度适配：普通浏览器用 100dvh，iOS/Android 桌面独立 PWA 用 100vh/100lvh 彻底消除底部留白 */
+.app-shell {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+@media all and (display-mode: standalone) {
+  html,
+  body,
+  #root,
+  .app-shell {
+    height: 100vh !important;
+    height: 100lvh !important;
+  }
+}
+
+html.ios-standalone,
+html.ios-standalone body,
+html.ios-standalone #root,
+html.ios-standalone .app-shell {
+  height: 100vh !important;
+  height: 100lvh !important;
 }
 
 .font-serif-cn {
