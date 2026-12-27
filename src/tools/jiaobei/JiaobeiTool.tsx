@@ -314,7 +314,7 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') handleToss();
         }}
-        className="shrink-0 relative w-full h-[38%] min-h-[210px] max-h-[296px] cursor-pointer select-none"
+        className="shrink-0 relative w-full h-[45%] min-h-[260px] max-h-[360px] cursor-pointer select-none"
       >
         <JiaobeiStage3D
           leftFace={leftFace}
