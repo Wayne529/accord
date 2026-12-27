@@ -539,6 +539,53 @@ export function playMuyuSound(enabled: boolean, timbre: MuyuTimbre = 'sandalwood
   tapSrc.stop(now + 0.04);
 }
 
+/** 答案之书 · 单页快速纸张翻动“刷嗒”声（长按连续翻页节拍调用） */
+export function playBookFlipTickSound(enabled: boolean) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const pitch = 0.9 + Math.random() * 0.24;
+
+  // 薄纸书页划过空气的轻快摩擦声
+  playCardPaperSlide(
+    ctx,
+    now,
+    0.055,
+    1850 * pitch,
+    3300 * pitch,
+    1500 * pitch,
+    0.16,
+    2.1
+  );
+  // 书页边角翻过中脊的轻弹
+  playCardEdgeFlick(ctx, now + 0.022, pitch * 1.05, 0.13);
+}
+
+/** 答案之书 · 松手定格摊开精装书页声 */
+export function playBookOpenSound(enabled: boolean) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // 2~3 页顺势摊平的绵长纸响 + 精装书脊落定柔和闷响
+  playCardPaperSlide(ctx, now, 0.19, 1400, 2950, 1150, 0.23, 1.65);
+  playCardEdgeFlick(ctx, now + 0.085, 0.95, 0.17);
+  playVelvetTableThud(ctx, now + 0.15, 0.28);
+}
+
+/** 答案之书 · 合上精装硬壳书本声 */
+export function playBookCloseSound(enabled: boolean) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  playCardPaperSlide(ctx, now, 0.09, 1500, 2200, 900, 0.13, 1.9);
+  playVelvetTableThud(ctx, now + 0.065, 0.36);
+}
+
 /** 分院帽思考时的神秘星尘琶音 */
 export function playMagicWhisperSound(enabled: boolean) {
   if (!enabled) return;

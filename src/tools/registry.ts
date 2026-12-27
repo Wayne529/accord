@@ -7,6 +7,8 @@ import { ZodiacTool } from './zodiac/ZodiacTool';
 import { DreamTool } from './dream/DreamTool';
 import { QuizHubTool } from './quiz/QuizHubTool';
 import { MuyuTool } from './muyu/MuyuTool';
+import { AnswersBookTool } from './answers/AnswersBookTool';
+import { BaziTool } from './bazi/BaziTool';
 
 /**
  * 「顺意 · Accord」一级导航注册表（固定 4 栏克制大类架构）：
@@ -68,6 +70,22 @@ export const TOOL_REGISTRY: ToolModule[] = [
     subtitle: '静心敲击，积攒功德',
     accent: 'gold',
     Component: MuyuTool,
+  },
+  {
+    id: 'answers',
+    name: '答案之书',
+    shortName: '答案',
+    subtitle: '长按感应，翻页见答',
+    accent: 'gold',
+    Component: AnswersBookTool,
+  },
+  {
+    id: 'bazi',
+    name: '问真八字',
+    shortName: '八字',
+    subtitle: '四柱排盘、大运流年与喜用详批',
+    accent: 'gold',
+    Component: BaziTool,
   },
   {
     id: 'quiz',
