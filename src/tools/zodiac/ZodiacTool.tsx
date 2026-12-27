@@ -8,6 +8,7 @@ import {
 } from './astroEngine';
 import { ZODIAC_SIGNS, synthesizeBigThree, type ZodiacElement } from './zodiacData';
 import { generateZodiacPoster } from './zodiacPoster';
+import { ZodiacGlyph, ZodiacWheelGlyph } from './ZodiacVectorIcons';
 import { HOUR_SLOTS } from '../ziwei/trueSolarTime';
 import { BirthPlacePicker } from '../../components/BirthPlacePicker';
 import { getDefaultBirthPlace, type BirthPlaceValue } from '../../shared/chinaRegions';
@@ -124,7 +125,7 @@ const ZodiacAstrolabeWheel: React.FC<{ chart: NatalBigThree; dominantElement: st
         );
       })}
 
-      {/* 12 星座黄道符号 */}
+      {/* 12 星座黄道纯矢量天文符号 */}
       {ZODIAC_ORDER.map((id, i) => {
         const aMid = lonToRad(i * 30 + 15);
         const tx = cx + Math.cos(aMid) * ((rMid + rTick) / 2);
@@ -132,17 +133,15 @@ const ZodiacAstrolabeWheel: React.FC<{ chart: NatalBigThree; dominantElement: st
         const isHit =
           id === chart.sun.signId || id === chart.moon.signId || id === chart.rising.signId;
         return (
-          <text
+          <ZodiacWheelGlyph
             key={id}
+            id={id}
             x={tx}
-            y={ty + 4}
-            textAnchor="middle"
-            fontSize={isHit ? '13.5' : '10.5'}
-            fill={isHit ? '#F5DEAB' : '#6F685F'}
-            fontWeight={isHit ? '600' : '400'}
-          >
-            {ZODIAC_SIGNS[id].symbol}
-          </text>
+            y={ty}
+            size={isHit ? 15.5 : 12.5}
+            color={isHit ? '#F5DEAB' : '#7A7268'}
+            strokeWidth={isHit ? 2.0 : 1.55}
+          />
         );
       })}
 
@@ -441,9 +440,16 @@ export const ZodiacTool: React.FC<ToolProps> = ({ onRecord }) => {
                   <Icon className={`w-3 h-3 ${item.color}`} />
                   <span>{item.role}</span>
                 </div>
-                <p className="font-serif-cn text-[15px] font-semibold tracking-[0.1em] text-[#F7F1E5]">
-                  {item.info.symbol} {item.info.name}
-                </p>
+                <div className="flex items-center justify-center gap-1.5">
+                  <ZodiacGlyph
+                    id={item.info.id}
+                    className={`w-[17px] h-[17px] ${item.color}`}
+                    strokeWidth={1.7}
+                  />
+                  <span className="font-serif-cn text-[15px] font-semibold tracking-[0.1em] text-[#F7F1E5]">
+                    {item.info.name}
+                  </span>
+                </div>
                 <p className="text-[10px] text-stone-500 tabular-nums">
                   {item.deg} · {item.info.element}
                 </p>

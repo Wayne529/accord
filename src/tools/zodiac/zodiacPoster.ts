@@ -1,5 +1,6 @@
 import { ZODIAC_ORDER, type NatalBigThree } from './astroEngine';
 import { ZODIAC_SIGNS, synthesizeBigThree, type ZodiacElement } from './zodiacData';
+import { drawZodiacGlyphOnCanvas } from './ZodiacVectorIcons';
 
 function drawWrappedText(
   ctx: CanvasRenderingContext2D,
@@ -135,18 +136,22 @@ export async function generateZodiacPoster(
     ctx.stroke();
   });
 
-  // 12 星座符号
+  // 12 星座纯矢量天文符号
   ZODIAC_ORDER.forEach((id, i) => {
     const aMid = lonToRad(i * 30 + 15);
     const tx = cx + Math.cos(aMid) * ((rMid + rTick) / 2);
     const ty = cy + Math.sin(aMid) * ((rMid + rTick) / 2);
     const isHit =
       id === chart.sun.signId || id === chart.moon.signId || id === chart.rising.signId;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = isHit ? '#F5DC9F' : 'rgba(168, 158, 144, 0.52)';
-    ctx.font = isHit ? '600 28px Georgia, serif' : '400 22px Georgia, serif';
-    ctx.fillText(ZODIAC_SIGNS[id].symbol, tx, ty);
+    drawZodiacGlyphOnCanvas(
+      ctx,
+      id,
+      tx,
+      ty,
+      isHit ? 30 : 23,
+      isHit ? '#F5DC9F' : 'rgba(176, 166, 152, 0.58)',
+      isHit ? 2.0 : 1.55
+    );
   });
 
   // 三星落点与内部相位连线
@@ -232,9 +237,12 @@ export async function generateZodiacPoster(
     ctx.font = '600 19px Georgia, serif';
     ctx.fillText(item.role, xCenter, cardTop + 50);
 
+    drawZodiacGlyphOnCanvas(ctx, item.info.id, xCenter - 66, cardTop + 100, 38, item.color, 1.9);
+    ctx.textAlign = 'left';
     ctx.fillStyle = '#F7F1E5';
-    ctx.font = '700 40px "Songti SC", "STSong", serif';
-    ctx.fillText(`${item.info.symbol} ${item.info.name}`, xCenter, cardTop + 114);
+    ctx.font = '700 38px "Songti SC", "STSong", serif';
+    ctx.fillText(item.info.name, xCenter - 38, cardTop + 113);
+    ctx.textAlign = 'center';
 
     ctx.fillStyle = 'rgba(195, 186, 172, 0.72)';
     ctx.font = '400 21px -apple-system, sans-serif';
