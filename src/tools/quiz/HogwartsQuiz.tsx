@@ -84,7 +84,7 @@ export const HogwartsQuiz: React.FC<HogwartsQuizProps> = ({
   }
 
   return (
-    <div className="flex flex-col flex-1 w-full max-w-md mx-auto px-5 pt-1 pb-4 gap-4 overflow-y-auto">
+    <div className="flex flex-col flex-1 w-full max-w-md mx-auto px-5 pt-1 pb-5 gap-4">
       {/* 顶部返回与进度 */}
       <div className="flex items-center justify-between border-b border-stone-800/80 pb-2.5">
         <button

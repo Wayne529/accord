@@ -95,7 +95,7 @@ export const DreamTool: React.FC<ToolProps> = ({
   };
 
   return (
-    <div className="flex flex-col flex-1 w-full max-w-md mx-auto px-5 pt-2 pb-4 gap-4 overflow-y-auto">
+    <div className="flex flex-col flex-1 w-full max-w-md mx-auto px-5 pt-2 pb-5 gap-4">
       {/* 顶部标题 */}
       <div className="flex items-center justify-between border-b border-stone-800/80 pb-2.5">
         <div className="flex items-center gap-2">

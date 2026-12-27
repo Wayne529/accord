@@ -7,11 +7,12 @@
     height: 100%;
     margin: 0;
     padding: 0;
+    overflow: hidden;
     background-color: #0e0d0c;
     color: #efe9dc;
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
-    overscroll-behavior-y: none;
+    overscroll-behavior: none;
   }
 
   body {

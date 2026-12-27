@@ -100,13 +100,13 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col altar-backdrop altar-grain text-[#EFE9DC]">
+    <div className="h-[100dvh] overflow-hidden flex flex-col altar-backdrop altar-grain text-[#EFE9DC]">
       <DynamicIsland island={island} onDismiss={dismissIsland} />
       <PwaUpdatePrompt />
 
-      {/* 极简透明顶栏（灵动岛大卡展开时自动丝滑隐退让位，避免与黑胶囊重叠） */}
+      {/* 极简透明顶栏（固定顶部，灵动岛大卡展开时自动丝滑隐退让位） */}
       <header
-        className={`relative z-30 w-full max-w-md mx-auto px-5 safe-header pb-2.5 flex items-center justify-between transition-opacity duration-200 ${
+        className={`relative z-30 shrink-0 w-full max-w-md mx-auto px-5 safe-header pb-2.5 flex items-center justify-between transition-opacity duration-200 ${
           island.visible && island.mode === 'result'
             ? 'opacity-0 pointer-events-none'
             : 'opacity-100'
@@ -167,15 +167,15 @@ export const App: React.FC = () => {
       </header>
 
       {shakeHint && (
-        <div className="w-full max-w-md mx-auto px-6 pb-2">
+        <div className="shrink-0 w-full max-w-md mx-auto px-6 pb-2">
           <div className="text-center text-[11px] tracking-[0.12em] py-1.5 border border-[#C8A96E]/30 text-[#DFC186]">
             {shakeHint}
           </div>
         </div>
       )}
 
-      {/* 主内容区 */}
-      <main className="flex-1 flex flex-col">
+      {/* 独立可滚动主内容区（仅中间内容滚动，顶栏与底栏始终固定） */}
+      <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col">
         <ActiveComponent
           soundEnabled={soundEnabled}
           shakeEnabled={shakeEnabled}
@@ -190,13 +190,13 @@ export const App: React.FC = () => {
         />
       </main>
 
-      {/* 极简底部器物切换栏（自适应模块数量，暖金细线指示，避开 iOS 底部横条） */}
+      {/* 固定底部器物切换栏（始终钉在屏幕底部安全区，不随内容滚动） */}
       <nav
         aria-label="器物切换"
-        className="relative z-30 w-full max-w-md mx-auto px-3 pt-1 safe-nav"
+        className="relative z-30 shrink-0 w-full bg-[#0C0B0A]/92 backdrop-blur-md border-t border-stone-800/80 safe-nav"
       >
         <div
-          className="grid border-t border-stone-800/80 pt-2"
+          className="w-full max-w-md mx-auto px-3 pt-1.5 grid"
           style={{ gridTemplateColumns: `repeat(${TOOL_REGISTRY.length}, minmax(0, 1fr))` }}
         >
           {TOOL_REGISTRY.map((tool) => {

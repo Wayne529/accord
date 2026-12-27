@@ -202,7 +202,7 @@ export const ZiweiTool: React.FC<ToolProps> = ({ onRecord }) => {
   const yf = fullAnalysis.yearlyForecast;
 
   return (
-    <div className="flex flex-col flex-1 w-full max-w-md mx-auto px-4 pt-1 pb-3 gap-3 overflow-y-auto">
+    <div className="flex flex-col flex-1 w-full max-w-md mx-auto px-4 pt-1 pb-5 gap-3">
       {/* 顶部档案栏 + 复制 + 排盘（点击排盘弹独立 Modal，不挤压下方布局） */}
       <div className="flex items-center justify-between gap-2 border-b border-stone-800/80 pb-2">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0">

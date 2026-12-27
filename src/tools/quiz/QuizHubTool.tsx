@@ -50,7 +50,7 @@ export const QuizHubTool: React.FC<ToolProps> = (props) => {
   }
 
   return (
-    <div className="flex flex-col flex-1 w-full max-w-md mx-auto px-5 pt-2 pb-4 gap-4 overflow-y-auto">
+    <div className="flex flex-col flex-1 w-full max-w-md mx-auto px-5 pt-2 pb-5 gap-4">
       <div className="border-b border-stone-800/80 pb-3 space-y-1">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-[#DFC186]" />
