@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- 玄墨黑曜石暖光径向底 -->
+    <radialGradient id="obsidian" cx="50%" cy="44%" r="62%">
+      <stop offset="0%" stop-color="#282018" />
+      <stop offset="52%" stop-color="#13100D" />
+      <stop offset="100%" stop-color="#080706" />
+    </radialGradient>
+    <!-- 香槟拉丝古金渐变 -->
+    <linearGradient id="champagne" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#F8E7C0" />
+      <stop offset="48%" stop-color="#D4B06A" />
+      <stop offset="100%" stop-color="#9A7638" />
+    </linearGradient>
+    <!-- 温润暗朱砂内光渐变 -->
+    <linearGradient id="vermilion" x1="20%" y1="15%" x2="80%" y2="85%">
+      <stop offset="0%" stop-color="#C84A36" />
+      <stop offset="100%" stop-color="#7E1E14" />
+    </linearGradient>
+    <!-- 中心紫微星柔光 -->
+    <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F6DFAC" stop-opacity="0.34" />
+      <stop offset="60%" stop-color="#C8A96E" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#C8A96E" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- 深玄墨底（全出血适配 iOS / Android 自动圆角裁切） -->
+  <rect width="512" height="512" fill="url(#obsidian)" />
+
+  <!-- 中心微暖光晕 -->
+  <circle cx="256" cy="256" r="175" fill="url(#starGlow)" />
+
+  <!-- 外层极细星盘双金环 -->
+  <circle cx="256" cy="256" r="198" fill="none" stroke="url(#champagne)" stroke-opacity="0.32" stroke-width="2.2" />
+  <circle cx="256" cy="256" r="184" fill="none" stroke="url(#champagne)" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="3 8" />
+
+  <!-- 四方极细星盘刻度点 -->
+  <circle cx="256" cy="58" r="3.5" fill="url(#champagne)" fill-opacity="0.85" />
+  <circle cx="256" cy="454" r="3.5" fill="url(#champagne)" fill-opacity="0.85" />
+  <circle cx="58" cy="256" r="3.5" fill="url(#champagne)" fill-opacity="0.85" />
+  <circle cx="454" cy="256" r="3.5" fill="url(#champagne)" fill-opacity="0.85" />
+
+  <!-- 左新月（阳 · 香槟古金实心新月，呼应圣杯与日神） -->
+  <path
+    d="M204 134 C124 176 116 322 198 378 C214 388 228 376 220 356 C192 292 194 218 222 154 C228 136 216 128 204 134 Z"
+    fill="url(#champagne)"
+  />
+
+  <!-- 右新月（阴 · 暗朱砂温润内填 + 细金描边，一阴一阳相合） -->
+  <path
+    d="M308 134 C388 176 396 322 314 378 C298 388 284 376 292 356 C320 292 318 218 290 154 C284 136 296 128 308 134 Z"
+    fill="url(#vermilion)"
+    fill-opacity="0.72"
+    stroke="url(#champagne)"
+    stroke-width="4.5"
+    stroke-linejoin="round"
+  />
+
+  <!-- 居中紫微四角星芒（顺意 · 天心交汇） -->
+  <path
+    d="M256 202 C258 238 266 252 300 256 C266 260 258 274 256 310 C254 274 246 260 212 256 C246 252 254 238 256 202 Z"
+    fill="url(#champagne)"
+  />
+  <circle cx="256" cy="256" r="6" fill="#FFF7E2" />
+</svg>
