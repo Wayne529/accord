@@ -431,6 +431,114 @@ export function playTarotBrushTickSound(enabled: boolean) {
   playCardEdgeFlick(ctx, now, 1.15 + Math.random() * 0.2, 0.09);
 }
 
+export type MuyuTimbre = 'sandalwood' | 'camphor' | 'bell';
+
+/**
+ * 物理建模「敲木鱼 / 古刹铜磬」禅意声学引擎：
+ * - sandalwood（沉香老檀）：温厚深沉的中空老檀木鱼腔体共鸣 + 绒槌轻击
+ * - camphor（清脆樟木）：清朗通透的庙宇樟木木鱼声
+ * - bell（古刹铜磬）：温润悠长的青铜禅磬泛音
+ */
+export function playMuyuSound(enabled: boolean, timbre: MuyuTimbre = 'sandalwood') {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const jitter = 0.985 + Math.random() * 0.03;
+
+  if (timbre === 'bell') {
+    // 古刹铜磬：基频 + 温暖泛音（长延音，柔和起振无尖刺）
+    const partials = [
+      { freq: 528 * jitter, gain: 0.22, decay: 1.85 },
+      { freq: 1058 * jitter, gain: 0.09, decay: 1.2 },
+      { freq: 1590 * jitter, gain: 0.04, decay: 0.72 },
+    ];
+    partials.forEach(({ freq, gain: peak, decay }) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(peak, now + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + decay + 0.05);
+    });
+    // 绒头木槌轻叩铜壁瞬态
+    playVelvetTableThud(ctx, now, 0.18);
+    return;
+  }
+
+  // 木鱼中空共鸣腔（沉香老檀 vs 清脆樟木）
+  const baseFreq = (timbre === 'sandalwood' ? 288 : 392) * jitter;
+  const cavityDecay = timbre === 'sandalwood' ? 0.24 : 0.17;
+
+  // Layer 1: 中空木腔基频“咚 / 笃”（略带起振下坠，极拟真）
+  const bodyOsc = ctx.createOscillator();
+  const bodyFilter = ctx.createBiquadFilter();
+  const bodyGain = ctx.createGain();
+  bodyOsc.type = 'sine';
+  bodyOsc.frequency.setValueAtTime(baseFreq * 1.14, now);
+  bodyOsc.frequency.exponentialRampToValueAtTime(baseFreq, now + 0.018);
+  bodyOsc.frequency.exponentialRampToValueAtTime(baseFreq * 0.95, now + cavityDecay);
+
+  bodyFilter.type = 'lowpass';
+  bodyFilter.frequency.setValueAtTime(baseFreq * 2.8, now);
+
+  bodyGain.gain.setValueAtTime(0.0001, now);
+  bodyGain.gain.linearRampToValueAtTime(0.46, now + 0.004);
+  bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + cavityDecay);
+
+  bodyOsc.connect(bodyFilter);
+  bodyFilter.connect(bodyGain);
+  bodyGain.connect(ctx.destination);
+  bodyOsc.start(now);
+  bodyOsc.stop(now + cavityDecay + 0.03);
+
+  // Layer 2: 开口木腔第二共振峰（约 2.04x，木鱼独特的空灵“梆/笃”木头味）
+  const overtoneOsc = ctx.createOscillator();
+  const overtoneGain = ctx.createGain();
+  overtoneOsc.type = 'triangle';
+  overtoneOsc.frequency.setValueAtTime(baseFreq * 2.08, now);
+  overtoneOsc.frequency.exponentialRampToValueAtTime(baseFreq * 1.98, now + 0.09);
+
+  const overtoneFilter = ctx.createBiquadFilter();
+  overtoneFilter.type = 'bandpass';
+  overtoneFilter.frequency.setValueAtTime(baseFreq * 2.05, now);
+  overtoneFilter.Q.setValueAtTime(4.5, now);
+
+  overtoneGain.gain.setValueAtTime(0.0001, now);
+  overtoneGain.gain.linearRampToValueAtTime(timbre === 'sandalwood' ? 0.18 : 0.24, now + 0.003);
+  overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+
+  overtoneOsc.connect(overtoneFilter);
+  overtoneFilter.connect(overtoneGain);
+  overtoneGain.connect(ctx.destination);
+  overtoneOsc.start(now);
+  overtoneOsc.stop(now + 0.11);
+
+  // Layer 3: 绒包木槌叩击硬木表面的物理瞬态噪声
+  const tapSrc = ctx.createBufferSource();
+  tapSrc.buffer = getNoiseBuffer(ctx);
+  const tapFilter = ctx.createBiquadFilter();
+  tapFilter.type = 'bandpass';
+  tapFilter.frequency.setValueAtTime(timbre === 'sandalwood' ? 920 * jitter : 1480 * jitter, now);
+  tapFilter.Q.setValueAtTime(3.0, now);
+
+  const tapGain = ctx.createGain();
+  tapGain.gain.setValueAtTime(0.0001, now);
+  tapGain.gain.linearRampToValueAtTime(timbre === 'sandalwood' ? 0.26 : 0.34, now + 0.002);
+  tapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+
+  tapSrc.connect(tapFilter);
+  tapFilter.connect(tapGain);
+  tapGain.connect(ctx.destination);
+  tapSrc.start(now);
+  tapSrc.stop(now + 0.04);
+}
+
 /** 分院帽思考时的神秘星尘琶音 */
 export function playMagicWhisperSound(enabled: boolean) {
   if (!enabled) return;

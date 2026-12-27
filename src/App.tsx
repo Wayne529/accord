@@ -13,6 +13,7 @@ import {
   Monitor,
   LayoutGrid,
   Layers,
+  Bell,
 } from 'lucide-react';
 import { TOOL_REGISTRY } from './tools/registry';
 import { useHistory } from './shared/history';
@@ -28,11 +29,12 @@ const TAB_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   ziwei: Compass,
   zodiac: Sun,
   dream: Moon,
+  muyu: Bell,
   quiz: Sparkles,
 };
 
 const PRIMARY_TOOL_IDS = ['divine', 'ziwei', 'tarot', 'quiz'] as const;
-const MORE_TOOL_IDS = ['zodiac', 'almanac', 'dream'] as const;
+const MORE_TOOL_IDS = ['zodiac', 'almanac', 'dream', 'muyu'] as const;
 
 const SOUND_KEY = 'shunyi_sound_v1';
 
@@ -185,7 +187,8 @@ export const App: React.FC = () => {
         className={
           activeTool.id === 'divine' ||
           activeTool.id === 'ziwei' ||
-          activeTool.id === 'tarot'
+          activeTool.id === 'tarot' ||
+          activeTool.id === 'muyu'
             ? 'flex-1 min-h-0 overflow-hidden flex flex-col'
             : 'flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col'
         }

@@ -6,6 +6,7 @@ import { ZiweiTool } from './ziwei/ZiweiTool';
 import { ZodiacTool } from './zodiac/ZodiacTool';
 import { DreamTool } from './dream/DreamTool';
 import { QuizHubTool } from './quiz/QuizHubTool';
+import { MuyuTool } from './muyu/MuyuTool';
 
 /**
  * 「顺意 · Accord」一级导航注册表（固定 4 栏克制大类架构）：
@@ -59,6 +60,14 @@ export const TOOL_REGISTRY: ToolModule[] = [
     subtitle: '夜梦观心，古意映照',
     accent: 'gold',
     Component: DreamTool,
+  },
+  {
+    id: 'muyu',
+    name: '木鱼',
+    shortName: '木鱼',
+    subtitle: '静心敲击，积攒功德',
+    accent: 'gold',
+    Component: MuyuTool,
   },
   {
     id: 'quiz',
