@@ -42,7 +42,7 @@ function getGuidance(
       };
     }
 
-    if (tripleMode) {
+    if (tripleMode && streak > 0) {
       const nextStep =
         streak === 1
           ? '初得一圣，已有佳兆。稳住心神，针对同一件事继续掷第二杯。'
@@ -50,7 +50,7 @@ function getGuidance(
       return {
         label: '圣杯',
         en: `ACCORD · ${streak}/3`,
-        facesDesc: '一阳一阴 · 阴阳相合',
+        facesDesc: `一阳一阴 · 连圣 ${streak}/3`,
         verdict: '初显允准之意，当前方向顺遂可行。',
         actionTitle: `决断建议 · 续掷第 ${streak + 1} 杯`,
         actionGuide: nextStep,
@@ -157,6 +157,11 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
 
     if (tripleMode) {
       const baseStreak = tripleDone ? 0 : streak;
+      if (tripleDone) {
+        setStreak(0);
+        setTripleDone(false);
+        setTripleBroken(false);
+      }
       if (res === 'sheng') {
         nextStreak = baseStreak + 1;
         if (nextStreak >= 3) isTripleDone = true;
@@ -242,10 +247,22 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
   useShake(handleToss, shakeEnabled);
 
   const toggleTripleMode = () => {
+    if (tossing) return;
     setTripleMode((v) => !v);
     setStreak(0);
     setTripleDone(false);
     setTripleBroken(false);
+    setOutcome(null);
+    pendingResultRef.current = null;
+  };
+
+  const resetTripleProgress = () => {
+    if (tossing) return;
+    setStreak(0);
+    setTripleDone(false);
+    setTripleBroken(false);
+    setOutcome(null);
+    pendingResultRef.current = null;
   };
 
   const guidance = outcome
@@ -265,38 +282,42 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
           className="flex-1 min-w-0 bg-transparent border-b border-stone-700/60 focus:border-[#C8A96E]/70 pb-1.5 text-sm text-[#EFE9DC] placeholder:text-stone-500 focus:outline-none transition-colors"
         />
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={toggleTripleMode}
-            className={`text-xs tracking-[0.14em] transition-colors cursor-pointer ${
-              tripleMode ? 'text-[#DFC186]' : 'text-stone-500 hover:text-stone-300'
+            className={`px-2 py-0.5 text-xs tracking-[0.12em] border transition-colors cursor-pointer ${
+              tripleMode
+                ? 'border-[#C8A96E]/70 bg-[#C8A96E]/15 text-[#E8CE96]'
+                : 'border-stone-800 text-stone-400 hover:text-stone-200 hover:border-stone-700'
             }`}
           >
             三圣杯
           </button>
           {tripleMode && (
-            <div className="flex items-center gap-1">
-              {[1, 2, 3].map((idx) => (
-                <span
-                  key={idx}
-                  className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
-                    streak >= idx
-                      ? 'bg-[#D6B472] shadow-[0_0_6px_rgba(214,180,114,0.7)]'
-                      : 'bg-stone-700'
-                  }`}
-                />
-              ))}
+            <div className="flex items-center gap-1.5 px-2 py-0.5 border border-[#C8A96E]/35 bg-[#15120F]">
+              <div className="flex items-center gap-1">
+                {[1, 2, 3].map((idx) => (
+                  <span
+                    key={idx}
+                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                      streak >= idx
+                        ? 'bg-[#E2C27D] shadow-[0_0_6px_rgba(226,194,125,0.85)]'
+                        : 'bg-stone-700/90'
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="text-[11px] font-medium tabular-nums text-[#E8CE96]">
+                {streak}/3
+              </span>
               {streak > 0 && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setStreak(0);
-                    setTripleDone(false);
-                    setTripleBroken(false);
-                  }}
-                  aria-label="重置计数"
-                  className="ml-0.5 text-stone-500 hover:text-stone-300"
+                  onClick={resetTripleProgress}
+                  aria-label="重置三圣杯计数"
+                  title="重置计数"
+                  className="text-stone-400 hover:text-[#E8CE96] cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
                 </button>
