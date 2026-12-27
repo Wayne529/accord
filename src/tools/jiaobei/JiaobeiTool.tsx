@@ -123,7 +123,7 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
 
   const [outcome, setOutcome] = useState<JiaobeiOutcome | null>(null);
   const [question, setQuestion] = useState('');
-  const [guideExpanded, setGuideExpanded] = useState(true);
+  const [overlayExpanded, setOverlayExpanded] = useState(true);
 
   React.useEffect(() => {
     if (presetQuestion) {
@@ -191,7 +191,7 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
     setTripleDone(pending.isTripleDone);
     setTripleBroken(pending.isBroken);
     setTossing(false);
-    setGuideExpanded(true);
+    setOverlayExpanded(true);
 
     if (pending.isTripleDone || pending.res === 'sheng') {
       haptics.success();
@@ -306,7 +306,7 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
         </div>
       </div>
 
-      {/* 中央沉浸 3D 桃木圣杯案台（固定在上方不随下方内容滚动，四周留白舒展） */}
+      {/* 中央撑满竖屏的沉浸 3D 桃木圣杯案台（布局永不跳动，四周留白舒展） */}
       <div
         role="button"
         tabIndex={0}
@@ -314,7 +314,7 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') handleToss();
         }}
-        className="shrink-0 relative w-full h-[45%] min-h-[260px] max-h-[360px] cursor-pointer select-none"
+        className="relative flex-1 min-h-0 w-full cursor-pointer select-none"
       >
         <JiaobeiStage3D
           leftFace={leftFace}
@@ -324,93 +324,94 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
           onSettled={handleSettled}
         />
 
-        {/* 未投掷或投掷中的极简水墨提示 */}
+        {/* 投掷中的水墨提示 */}
         {tossing && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-3 text-center">
-            <span className="font-serif-cn text-xs tracking-[0.4em] text-[#C8A96E]/80 animate-pulse">
+          <div className="pointer-events-none absolute inset-x-0 bottom-4 text-center">
+            <span className="font-serif-cn text-xs tracking-[0.4em] text-[#C8A96E]/85 animate-pulse">
               诚 心 起 掷
             </span>
           </div>
         )}
-      </div>
 
-      {/* 底部结果解析与决断建议区（单屏完整展示；若内容超出仅此区域内部滚动，圣杯画面始终固定） */}
-      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain z-10 px-6 pb-3">
-        {guidance && !tossing ? (
-          <div className="animate-fade-up border-t border-stone-800/90 pt-3">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span
-                  className={`font-serif-cn text-base font-semibold tracking-[0.22em] px-2.5 py-0.5 border ${guidance.stampColor}`}
+        {/* 落定后的悬浮结果浮层（直接叠浮在案台下半部，可轻盖部分圣杯，完全不占整体布局高度） */}
+        {guidance && !tossing && (
+          <div
+            className="absolute inset-x-5 bottom-3 z-20 animate-fade-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-[#14110F]/86 backdrop-blur-md border border-[#C8A96E]/35 shadow-[0_14px_36px_rgba(0,0,0,0.58)] px-4 py-3 space-y-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={`shrink-0 font-serif-cn text-sm font-semibold tracking-[0.2em] px-2.5 py-0.5 border ${guidance.stampColor}`}
+                  >
+                    {guidance.label}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[11px] tracking-[0.14em] text-stone-300 truncate">
+                      {guidance.facesDesc}
+                    </p>
+                    <p className="text-[9.5px] tracking-[0.16em] text-stone-500 uppercase truncate">
+                      {guidance.en}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setOverlayExpanded((v) => !v)}
+                  aria-label={overlayExpanded ? '收起悬浮解析' : '展开悬浮解析'}
+                  className="shrink-0 p-1 text-stone-400 hover:text-[#E8CE96] transition-colors cursor-pointer"
                 >
-                  {guidance.label}
-                </span>
-                <div className="flex flex-col">
-                  <span className="text-[11px] tracking-[0.14em] text-stone-400">
-                    {guidance.facesDesc}
-                  </span>
-                  <span className="text-[10px] tracking-[0.16em] text-stone-600 uppercase">
-                    {guidance.en}
-                  </span>
-                </div>
+                  {overlayExpanded ? (
+                    <ChevronDown className="w-4 h-4" />
+                  ) : (
+                    <ChevronUp className="w-4 h-4" />
+                  )}
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setGuideExpanded((v) => !v)}
-                className="p-1 text-stone-500 hover:text-stone-300 transition-colors cursor-pointer"
-                aria-label={guideExpanded ? '收起解析' : '展开解析'}
-              >
-                {guideExpanded ? (
-                  <ChevronDown className="w-4 h-4" />
-                ) : (
-                  <ChevronUp className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-
-            {guideExpanded && (
-              <div className="mt-2.5 space-y-1.5 text-[13px] leading-relaxed">
-                <p className="text-[#E6DFD2]">{guidance.verdict}</p>
-                <div className="border-l border-[#C8A96E]/45 pl-3 py-0.5">
-                  <p className="text-[11px] tracking-[0.16em] text-[#C8A96E] mb-0.5">
-                    {guidance.actionTitle}
-                  </p>
-                  <p className="text-xs text-stone-400 leading-relaxed">
-                    {guidance.actionGuide}
-                  </p>
+              {overlayExpanded && (
+                <div className="space-y-2 text-[12.5px] leading-relaxed border-t border-stone-800/80 pt-2.5">
+                  <p className="text-[#EFE9DC]">{guidance.verdict}</p>
+                  <div className="border-l-2 border-[#C8A96E]/55 pl-3 py-0.5">
+                    <p className="text-[11px] tracking-[0.15em] text-[#DFC186] mb-0.5">
+                      {guidance.actionTitle}
+                    </p>
+                    <p className="text-[11.5px] text-stone-300/90 leading-relaxed">
+                      {guidance.actionGuide}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            )}
-
-            <div className="mt-3 flex items-center justify-between">
-              <span className="text-[11px] text-stone-500">
-                {shakeEnabled ? '轻触案台或晃动手机再掷' : '轻触案台任意处可再掷'}
-              </span>
-              <button
-                type="button"
-                onClick={handleToss}
-                className="text-xs font-serif-cn tracking-[0.25em] text-[#DFC186] hover:text-[#F5E1B8] border border-[#C8A96E]/40 hover:border-[#C8A96E]/80 px-4 py-1.5 transition-colors cursor-pointer"
-              >
-                {tripleDone ? '重新问事' : '再掷一卦'}
-              </button>
+              )}
             </div>
-          </div>
-        ) : (
-          <div className="border-t border-stone-800/70 pt-4 pb-1 flex flex-col items-center gap-3">
-            <p className="text-xs tracking-[0.16em] text-stone-400">
-              默念所问 · 轻触案台起掷
-            </p>
-            <button
-              type="button"
-              onClick={handleToss}
-              disabled={tossing}
-              className="w-full py-3 font-serif-cn text-sm tracking-[0.35em] text-[#EFE9DC] border border-[#C8A96E]/45 hover:border-[#C8A96E]/85 bg-[#C8A96E]/[0.06] hover:bg-[#C8A96E]/[0.12] active:scale-[0.99] disabled:opacity-40 transition-all cursor-pointer"
-            >
-              {tossing ? '起掷中…' : '掷 圣 杯'}
-            </button>
           </div>
         )}
+      </div>
+
+      {/* 底部固定投掷主操作区（始终紧贴底栏上方，单手大拇指顺手触达） */}
+      <div className="shrink-0 z-10 px-6 pt-2 pb-3.5 border-t border-stone-800/70">
+        <div className="flex flex-col items-center gap-2">
+          <p className="text-[11px] tracking-[0.14em] text-stone-500">
+            {shakeEnabled
+              ? '默念所问 · 轻触案台或晃动手机起掷'
+              : '默念所问 · 轻触案台或点击下方起掷'}
+          </p>
+          <button
+            type="button"
+            onClick={handleToss}
+            disabled={tossing}
+            className="w-full py-3 font-serif-cn text-sm tracking-[0.35em] text-[#EFE9DC] border border-[#C8A96E]/50 hover:border-[#C8A96E]/85 bg-[#C8A96E]/[0.08] hover:bg-[#C8A96E]/[0.15] active:scale-[0.99] disabled:opacity-40 transition-all cursor-pointer"
+          >
+            {tossing
+              ? '起掷中…'
+              : guidance
+                ? tripleDone
+                  ? '重 新 问 事'
+                  : '再 掷 一 卦'
+                : '掷 圣 杯'}
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -169,7 +169,7 @@ function getRestingTransform(
   const jz = jitter ? (Math.random() - 0.5) * 0.34 : 0;
   const jyRot = jitter ? (Math.random() - 0.5) * 0.65 : 0;
 
-  const baseX = side === 'left' ? -0.9 : 0.9;
+  const baseX = side === 'left' ? -0.84 : 0.84;
   const baseYaw = side === 'left' ? 0.24 : Math.PI - 0.24;
 
   if (face === 'convex') {
@@ -221,8 +221,8 @@ export const JiaobeiStage3D: React.FC<JiaobeiStage3DProps> = ({
     const width = container.clientWidth || 380;
     const height = container.clientHeight || 420;
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 50);
-    camera.position.set(0, 5.75, 5.2);
-    camera.lookAt(0, 0.12, 0.06);
+    camera.position.set(0, 7.2, 6.5);
+    camera.lookAt(0, 0.08, 0.06);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -458,7 +458,7 @@ export const JiaobeiStage3D: React.FC<JiaobeiStage3DProps> = ({
       endPos: targetLeft.pos,
       startRot: state.leftCup.rotation.clone(),
       endRot: targetLeft.rot,
-      peakHeight: 2.2 + Math.random() * 0.4,
+      peakHeight: 1.85 + Math.random() * 0.3,
       spinX: Math.PI * 2 * (Math.random() > 0.5 ? 2 : -2),
       spinY: Math.PI * 2 * (Math.random() > 0.5 ? 1 : -1),
       spinZ: Math.PI * 2 * (Math.random() > 0.5 ? 2 : -2),
@@ -469,7 +469,7 @@ export const JiaobeiStage3D: React.FC<JiaobeiStage3DProps> = ({
       endPos: targetRight.pos,
       startRot: state.rightCup.rotation.clone(),
       endRot: targetRight.rot,
-      peakHeight: 2.45 + Math.random() * 0.4,
+      peakHeight: 2.0 + Math.random() * 0.3,
       spinX: Math.PI * 2 * (Math.random() > 0.5 ? -2 : 2),
       spinY: Math.PI * 2 * (Math.random() > 0.5 ? -1 : 1),
       spinZ: Math.PI * 2 * (Math.random() > 0.5 ? -2 : 2),

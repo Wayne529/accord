@@ -10,6 +10,16 @@ export interface ZiweiProfile {
   timeIndex: number; // 0..12
   gender: '男' | '女';
   isLeapMonth?: boolean;
+  /** 1小时颗粒度出生小时 (0..23) */
+  birthHour?: number;
+  /** 出生分钟 (0..59) */
+  birthMinute?: number;
+  /** 出生地点名称 */
+  birthCity?: string;
+  /** 出生地东经度数 */
+  birthLongitude?: number;
+  /** 是否启用真太阳时校正 */
+  useTrueSolarTime?: boolean;
 }
 
 export const SHICHEN_OPTIONS: Array<{ index: number; label: string; range: string }> = [

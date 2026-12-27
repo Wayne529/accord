@@ -1,6 +1,7 @@
 import type { ToolModule } from './types';
 import { DivineHubTool } from './divine/DivineHubTool';
 import { ZiweiTool } from './ziwei/ZiweiTool';
+import { ZodiacTool } from './zodiac/ZodiacTool';
 import { DreamTool } from './dream/DreamTool';
 import { QuizHubTool } from './quiz/QuizHubTool';
 
@@ -24,6 +25,14 @@ export const TOOL_REGISTRY: ToolModule[] = [
     subtitle: '星曜布盘，洞见格局',
     accent: 'gold',
     Component: ZiweiTool,
+  },
+  {
+    id: 'zodiac',
+    name: '星座',
+    shortName: '星座',
+    subtitle: '太阳、月亮与上升星盘',
+    accent: 'gold',
+    Component: ZodiacTool,
   },
   {
     id: 'dream',

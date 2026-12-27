@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Sparkles, ChevronRight, Lock } from 'lucide-react';
 import type { ToolProps } from '../types';
 import { HogwartsQuiz } from './HogwartsQuiz';
+import { MbtiQuiz } from './MbtiQuiz';
 
 interface QuizMeta {
   id: string;
@@ -20,8 +21,16 @@ const QUIZ_LIST: QuizMeta[] = [
     id: 'hogwarts',
     title: '霍格沃茨分院仪式',
     enTitle: 'HOGWARTS SORTING',
-    subtitle: '官方经典中文版十题问答 · 戴上分院帽聆听你的魔法归属',
-    meta: '10 题 · 含分院帽宣判特效',
+    subtitle: '官方 Pottermore 中文版题库 · 支持快速初测与全量 28 题深度分院',
+    meta: '初步 10 题 / 进阶 28 题 · 含分院帽特效与羊皮纸录取书',
+    available: true,
+  },
+  {
+    id: 'mbti',
+    title: 'MBTI 十六型人格深度测试',
+    enTitle: '16 PERSONALITIES',
+    subtitle: '7 级双向人格量表 · 五维光谱、荣格八维认知栈与深度分析报告',
+    meta: '精测 20 题 / 深度 40 题 · 含专属人格插画与黑金简图',
     available: true,
   },
   {
@@ -47,6 +56,9 @@ export const QuizHubTool: React.FC<ToolProps> = (props) => {
 
   if (activeQuizId === 'hogwarts') {
     return <HogwartsQuiz {...props} onBack={() => setActiveQuizId(null)} />;
+  }
+  if (activeQuizId === 'mbti') {
+    return <MbtiQuiz {...props} onBack={() => setActiveQuizId(null)} />;
   }
 
   return (

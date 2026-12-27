@@ -6,6 +6,7 @@ import {
   Clock,
   Flame,
   Compass,
+  Sun,
   Moon,
   Sparkles,
 } from 'lucide-react';
@@ -18,6 +19,7 @@ import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
 const TAB_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   divine: Flame,
   ziwei: Compass,
+  zodiac: Sun,
   dream: Moon,
   quiz: Sparkles,
 };
@@ -139,10 +141,10 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* 主内容区：3D 问卦页锁定画布仅内部下方滚动，其余长文页整体滚动 */}
+      {/* 主内容区：3D 问卦与紫微方盘锁定全屏高度，其余长文页整体滚动 */}
       <main
         className={
-          activeTool.id === 'divine'
+          activeTool.id === 'divine' || activeTool.id === 'ziwei'
             ? 'flex-1 min-h-0 overflow-hidden flex flex-col'
             : 'flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col'
         }

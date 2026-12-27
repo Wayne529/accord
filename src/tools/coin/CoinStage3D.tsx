@@ -52,8 +52,8 @@ export const CoinStage3D: React.FC<CoinStage3DProps> = ({
     const width = container.clientWidth || 380;
     const height = container.clientHeight || 420;
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 50);
-    camera.position.set(0, 4.9, 3.6);
-    camera.lookAt(0, 0.08, 0);
+    camera.position.set(0, 6.4, 4.8);
+    camera.lookAt(0, 0.25, 0);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -108,7 +108,7 @@ export const CoinStage3D: React.FC<CoinStage3DProps> = ({
     scene.add(shadowPlane);
 
     // 3D 硬币几何体：CylinderGeometry(radiusTop, radiusBottom, height, radialSegments)
-    const coinGeo = new THREE.CylinderGeometry(1.16, 1.16, 0.145, 72, 1);
+    const coinGeo = new THREE.CylinderGeometry(1.04, 1.04, 0.135, 72, 1);
 
     const edgeBump = createCoinEdgeBump();
     const edgeMat = new THREE.MeshStandardMaterial({
@@ -200,17 +200,17 @@ export const CoinStage3D: React.FC<CoinStage3DProps> = ({
         st.coin.position.x = THREE.MathUtils.lerp(st.startPosX, st.endPosX, easeOut);
         st.coin.position.z = THREE.MathUtils.lerp(st.startPosZ, st.endPosZ, easeOut);
 
-        // 从容高抛 + 两次金属清脆弹跳
+        // 从容高抛 + 两次金属清脆弹跳（最高点始终完整留在画幅内不溢出）
         let yOffset = 0;
         if (t < 0.68) {
           const u = t / 0.68;
-          yOffset = Math.sin(u * Math.PI) * 3.15;
+          yOffset = Math.sin(u * Math.PI) * 2.05;
         } else if (t < 0.86) {
           const u = (t - 0.68) / 0.18;
-          yOffset = Math.sin(u * Math.PI) * 0.42;
+          yOffset = Math.sin(u * Math.PI) * 0.34;
         } else {
           const u = (t - 0.86) / 0.14;
-          yOffset = Math.sin(u * Math.PI) * 0.11;
+          yOffset = Math.sin(u * Math.PI) * 0.09;
         }
         st.coin.position.y = 0.075 + yOffset;
 
@@ -288,8 +288,8 @@ export const CoinStage3D: React.FC<CoinStage3DProps> = ({
       randomFloat() * Math.PI * 2;
     st.startPosX = st.coin.position.x;
     st.startPosZ = st.coin.position.z;
-    st.endPosX = (randomFloat() - 0.5) * 0.42;
-    st.endPosZ = (randomFloat() - 0.5) * 0.42;
+    st.endPosX = (randomFloat() - 0.5) * 0.3;
+    st.endPosZ = (randomFloat() - 0.5) * 0.3;
 
     st.animStart = performance.now();
     st.landFired = false;

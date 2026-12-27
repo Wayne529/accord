@@ -74,33 +74,65 @@
   top: calc(env(safe-area-inset-top, 0px) + 16px);
 }
 
-/* 分院帽思考轻摇与低语动效 */
-@keyframes hatThinkSway {
+/* 分院帽有机悬浮呼吸与烛火微光动效（去机械摇摆） */
+@keyframes hatFloatMagic {
   0%, 100% {
-    transform: translateY(0) rotate(-3deg);
+    transform: translateY(0px) rotate(-1.2deg) scale(1);
+    filter: brightness(0.96) drop-shadow(0 12px 28px rgba(186, 128, 52, 0.22));
   }
-  50% {
-    transform: translateY(-7px) rotate(3.5deg);
+  33% {
+    transform: translateY(-6px) rotate(0.9deg) scale(1.018);
+    filter: brightness(1.05) drop-shadow(0 18px 34px rgba(226, 168, 82, 0.34));
+  }
+  67% {
+    transform: translateY(-3px) rotate(-0.6deg) scale(1.008);
+    filter: brightness(1.0) drop-shadow(0 14px 30px rgba(204, 146, 66, 0.28));
   }
 }
 
-@keyframes hatMouthTalk {
-  0%, 100% {
-    transform: scaleY(0.75);
+@keyframes arcaneSpinSlow {
+  from {
+    transform: rotate(0deg);
   }
-  50% {
-    transform: scaleY(1.25);
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes arcaneSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes spellWaveOut {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
   }
 }
 
 .animate-hat-think {
-  animation: hatThinkSway 2.1s ease-in-out infinite;
+  animation: hatFloatMagic 5.2s ease-in-out infinite;
 }
 
-.animate-hat-mouth {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: hatMouthTalk 0.55s ease-in-out infinite;
+.animate-arcane-cw {
+  animation: arcaneSpinSlow 36s linear infinite;
+}
+
+.animate-arcane-ccw {
+  animation: arcaneSpinReverse 48s linear infinite;
+}
+
+.animate-spell-wave {
+  animation: spellWaveOut 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes fadeUpSlow {

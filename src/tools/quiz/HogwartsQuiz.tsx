@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { ArrowLeft, RotateCcw, Sparkles, Download, Share2, X } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Sparkles, Download, Share2, X, ChevronRight } from 'lucide-react';
 import {
-  HOGWARTS_QUESTIONS,
+  getQuestionsByMode,
   calculateSortingResult,
   type HouseId,
+  type SortingMode,
   type SortingResult,
 } from './hogwartsData';
 import { SortingHatEffect } from './SortingHatEffect';
@@ -21,18 +22,30 @@ export const HogwartsQuiz: React.FC<HogwartsQuizProps> = ({
   onIsland,
   onBack,
 }) => {
+  const [mode, setMode] = useState<SortingMode>('quick');
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<Array<Partial<Record<HouseId, number>>>>([]);
-  const [phase, setPhase] = useState<'quiz' | 'ceremony' | 'result'>('quiz');
+  const [phase, setPhase] = useState<'select' | 'quiz' | 'ceremony' | 'result'>('select');
   const [result, setResult] = useState<SortingResult | null>(null);
 
   // 保存海报状态
   const [savingPoster, setSavingPoster] = useState(false);
   const [posterUrl, setPosterUrl] = useState<string | null>(null);
 
-  const total = HOGWARTS_QUESTIONS.length;
-  const currentQ = HOGWARTS_QUESTIONS[stepIndex];
+  const questions = getQuestionsByMode(mode);
+  const total = questions.length;
+  const currentQ = questions[stepIndex];
   const base = import.meta.env.BASE_URL;
+
+  const startQuiz = (selectedMode: SortingMode) => {
+    haptics.light();
+    setMode(selectedMode);
+    setStepIndex(0);
+    setAnswers([]);
+    setResult(null);
+    setPosterUrl(null);
+    setPhase('quiz');
+  };
 
   const handleSelectOption = (weights: Partial<Record<HouseId, number>>) => {
     haptics.light();
@@ -42,7 +55,7 @@ export const HogwartsQuiz: React.FC<HogwartsQuizProps> = ({
       setAnswers(nextAnswers);
       setStepIndex(stepIndex + 1);
     } else {
-      const computed = calculateSortingResult(nextAnswers);
+      const computed = calculateSortingResult(nextAnswers, mode);
       setAnswers(nextAnswers);
       setResult(computed);
       setPhase('ceremony');
@@ -64,7 +77,7 @@ export const HogwartsQuiz: React.FC<HogwartsQuizProps> = ({
 
     onRecord({
       toolId: 'quiz',
-      toolName: '霍格沃茨分院',
+      toolName: result.mode === 'full' ? '霍格沃茨分院（进阶28题）' : '霍格沃茨分院（初步10题）',
       resultLabel: result.winner.name,
       resultBadge: `${result.percentages[0].percent}%`,
       tone: 'positive',
@@ -77,7 +90,7 @@ export const HogwartsQuiz: React.FC<HogwartsQuizProps> = ({
     setAnswers([]);
     setResult(null);
     setPosterUrl(null);
-    setPhase('quiz');
+    setPhase('select');
   };
 
   const handleCreatePoster = async () => {
@@ -147,9 +160,85 @@ export const HogwartsQuiz: React.FC<HogwartsQuizProps> = ({
         </span>
 
         <span className="text-[11px] text-stone-500 tabular-nums">
-          {phase === 'result' ? '已分院' : `${stepIndex + 1} / ${total}`}
+          {phase === 'select'
+            ? '选择版本'
+            : phase === 'result'
+              ? mode === 'full'
+                ? '进阶 28 题'
+                : '初步 10 题'
+              : `${stepIndex + 1} / ${total}`}
         </span>
       </div>
+
+      {phase === 'select' && (
+        <div className="flex-1 flex flex-col justify-between gap-5 animate-fade-up">
+          <div className="space-y-4">
+            <div className="flex flex-col items-center text-center pt-2 space-y-2">
+              <div className="relative w-32 h-32 flex items-center justify-center">
+                <img
+                  src={`${base}hogwarts/sorting-hat.png`}
+                  alt="霍格沃茨分院帽"
+                  className="w-full h-full object-contain select-none drop-shadow-[0_10px_22px_rgba(0,0,0,0.65)]"
+                />
+              </div>
+              <h2 className="font-serif-cn text-lg tracking-[0.2em] text-[#F4EFE4]">
+                选择你的分院仪式
+              </h2>
+              <p className="text-xs text-stone-400 leading-relaxed max-w-xs">
+                源自 Pottermore（Wizarding World）官方分院题库，支持快速初测与 28 题全量深度分院。
+              </p>
+            </div>
+
+            <div className="space-y-3 pt-1">
+              <button
+                type="button"
+                onClick={() => startQuiz('quick')}
+                className="w-full text-left p-4 border border-stone-800/90 bg-[#141210]/90 hover:border-[#C8A96E]/70 hover:bg-[#C8A96E]/[0.07] active:scale-[0.99] transition-all cursor-pointer group"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="font-serif-cn text-base font-semibold tracking-[0.16em] text-[#F4EFE4] group-hover:text-[#F8E4BA]">
+                        初步分院测试
+                      </span>
+                      <span className="text-[10px] tracking-[0.12em] px-2 py-0.5 border border-stone-700 text-stone-300">
+                        10 题 · 约 1 分钟
+                      </span>
+                    </div>
+                    <p className="text-xs text-stone-400 leading-relaxed">
+                      精选官方 10 道最具区分度的核心情景问答，快速揭晓你的霍格沃茨归属。
+                    </p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-stone-500 group-hover:text-[#E8CE96] mt-1 shrink-0" />
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => startQuiz('full')}
+                className="w-full text-left p-4 border border-[#C8A96E]/55 bg-gradient-to-br from-[#241A12]/90 via-[#151210]/95 to-[#0F0D0B] hover:border-[#E4C280] active:scale-[0.99] transition-all cursor-pointer group"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="font-serif-cn text-base font-semibold tracking-[0.16em] text-[#F8E4BA]">
+                        进阶全量分院
+                      </span>
+                      <span className="text-[10px] tracking-[0.12em] px-2 py-0.5 border border-[#C8A96E]/60 text-[#E8CE96] bg-[#C8A96E]/12">
+                        28 题 · 官方完整版
+                      </span>
+                    </div>
+                    <p className="text-xs text-stone-300/85 leading-relaxed">
+                      完整收录官方 8 大题池全部 28 道原版题，从直觉、潜意识梦魇到道德抉择，多维度精准测算四院灵魂契合度。
+                    </p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#DFC186] mt-1 shrink-0" />
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {phase === 'quiz' && currentQ && (
         <div key={currentQ.id} className="flex-1 flex flex-col justify-between gap-6 animate-fade-up">
@@ -218,24 +307,13 @@ export const HogwartsQuiz: React.FC<HogwartsQuizProps> = ({
               background: `linear-gradient(160deg, ${result.winner.primaryColor}48 0%, #141210 62%, #0C0B0A 100%)`,
             }}
           >
-            {/* 居中学院 3D 金属盾牌院徽 Logo */}
+            {/* 居中学院古朴石刻壁画风院徽 */}
             <div className="flex flex-col items-center text-center pt-1">
-              <div className="relative w-36 h-36 flex items-center justify-center">
-                <div
-                  className="pointer-events-none absolute inset-2 rounded-full blur-xl opacity-55"
-                  style={{ backgroundColor: result.winner.primaryColor }}
-                />
+              <div className="relative w-40 h-48 flex items-center justify-center p-1 border border-[#C8A96E]/50 bg-[#1A130E] shadow-[0_14px_38px_rgba(0,0,0,0.72)]">
                 <img
                   src={`${base}hogwarts/${result.winner.id}.jpg`}
                   alt={`${result.winner.name}院徽`}
-                  className="relative z-10 w-full h-full object-contain select-none"
-                  style={{
-                    mixBlendMode: 'lighten',
-                    WebkitMaskImage:
-                      'radial-gradient(circle at 50% 50%, black 64%, transparent 96%)',
-                    maskImage:
-                      'radial-gradient(circle at 50% 50%, black 64%, transparent 96%)',
-                  }}
+                  className="w-full h-full object-cover select-none"
                 />
               </div>
 
@@ -354,6 +432,15 @@ export const HogwartsQuiz: React.FC<HogwartsQuizProps> = ({
               >
                 重看分院帽特效
               </button>
+              {result.mode === 'quick' && (
+                <button
+                  type="button"
+                  onClick={() => startQuiz('full')}
+                  className="px-3.5 py-2.5 text-xs font-serif-cn tracking-[0.14em] text-[#E8CE96] border border-[#C8A96E]/45 hover:border-[#C8A96E]/80 transition-colors cursor-pointer"
+                >
+                  测 28 题进阶版
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleRestart}
