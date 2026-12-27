@@ -1,5 +1,7 @@
 import type { ToolModule } from './types';
 import { DivineHubTool } from './divine/DivineHubTool';
+import { AlmanacTool } from './almanac/AlmanacTool';
+import { TarotTool } from './tarot/TarotTool';
 import { ZiweiTool } from './ziwei/ZiweiTool';
 import { ZodiacTool } from './zodiac/ZodiacTool';
 import { DreamTool } from './dream/DreamTool';
@@ -17,6 +19,22 @@ export const TOOL_REGISTRY: ToolModule[] = [
     subtitle: '圣杯 · 硬币 · 灵签',
     accent: 'vermilion',
     Component: DivineHubTool,
+  },
+  {
+    id: 'almanac',
+    name: '黄历',
+    shortName: '黄历',
+    subtitle: '每日宜忌、吉神与十二时辰',
+    accent: 'gold',
+    Component: AlmanacTool,
+  },
+  {
+    id: 'tarot',
+    name: '塔罗',
+    shortName: '塔罗',
+    subtitle: '大阿卡纳抽牌与牌阵解意',
+    accent: 'gold',
+    Component: TarotTool,
   },
   {
     id: 'ziwei',

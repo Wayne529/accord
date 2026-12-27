@@ -10,10 +10,11 @@ import {
   UserCheck,
   ChevronLeft,
   ChevronRight,
-  MapPin,
   X,
 } from 'lucide-react';
 import type { ToolProps } from '../types';
+import { BirthPlacePicker } from '../../components/BirthPlacePicker';
+import { getDefaultBirthPlace, type BirthPlaceValue } from '../../shared/chinaRegions';
 import {
   ZiweiChart,
   type HoroscopeScope,
@@ -27,7 +28,6 @@ import {
   type ZiweiProfile,
 } from './ziweiAnalyzer';
 import {
-  BIRTH_CITIES,
   HOUR_SLOTS,
   computeTrueSolarTime,
   timeIndexToDefaultHour,
@@ -83,14 +83,13 @@ export const ZiweiTool: React.FC<ToolProps> = ({ onRecord }) => {
   const [activeId, setActiveId] = useState<string>(() => loadProfiles()[0].id);
   const [showFormModal, setShowFormModal] = useState(false);
 
-  // 弹窗表单状态（1小时颗粒度 + 分钟微调 + 出生地点 + 真太阳时）
+  // 弹窗表单状态（1小时颗粒度 + 分钟微调 + 省市区三级出生地 + 真太阳时）
   const [formName, setFormName] = useState('');
   const [formCalendar, setFormCalendar] = useState<'solar' | 'lunar'>('solar');
   const [formDate, setFormDate] = useState('1995-06-15');
   const [formHour, setFormHour] = useState(12);
   const [formMinute, setFormMinute] = useState(30);
-  const [formCity, setFormCity] = useState('北京');
-  const [formLongitude, setFormLongitude] = useState(116.4);
+  const [formPlace, setFormPlace] = useState<BirthPlaceValue>(() => getDefaultBirthPlace());
   const [formUseTrueSolar, setFormUseTrueSolar] = useState(true);
   const [formGender, setFormGender] = useState<'男' | '女'>('男');
   const [formLeap, setFormLeap] = useState(false);
@@ -207,10 +206,10 @@ export const ZiweiTool: React.FC<ToolProps> = ({ onRecord }) => {
       formDate.trim().replace(/\//g, '-'),
       formHour,
       formMinute,
-      formLongitude,
+      formPlace.lon,
       formCalendar === 'solar' && formUseTrueSolar
     );
-  }, [formDate, formHour, formMinute, formLongitude, formCalendar, formUseTrueSolar]);
+  }, [formDate, formHour, formMinute, formPlace.lon, formCalendar, formUseTrueSolar]);
 
   const soulIndex = useMemo(() => {
     const p = astrolabe.palaces.find((item) => item.name === '命宫');
@@ -235,8 +234,7 @@ export const ZiweiTool: React.FC<ToolProps> = ({ onRecord }) => {
     setFormDate('1996-08-18');
     setFormHour(13);
     setFormMinute(30);
-    setFormCity('北京');
-    setFormLongitude(116.4);
+    setFormPlace(getDefaultBirthPlace());
     setFormUseTrueSolar(true);
     setFormGender('男');
     setFormLeap(false);
@@ -258,7 +256,7 @@ export const ZiweiTool: React.FC<ToolProps> = ({ onRecord }) => {
       normalizedDate,
       formHour,
       formMinute,
-      formLongitude,
+      formPlace.lon,
       formCalendar === 'solar' && formUseTrueSolar
     );
 
@@ -281,8 +279,8 @@ export const ZiweiTool: React.FC<ToolProps> = ({ onRecord }) => {
       timeIndex: preview.timeIndex,
       birthHour: formHour,
       birthMinute: formMinute,
-      birthCity: formCity,
-      birthLongitude: formLongitude,
+      birthCity: formPlace.displayName,
+      birthLongitude: formPlace.lon,
       useTrueSolarTime: formCalendar === 'solar' ? formUseTrueSolar : false,
       gender: formGender,
       isLeapMonth: formCalendar === 'lunar' ? formLeap : false,
@@ -297,7 +295,7 @@ export const ZiweiTool: React.FC<ToolProps> = ({ onRecord }) => {
       toolId: 'ziwei',
       toolName: '紫微盘',
       resultLabel: newProfile.name,
-      resultBadge: `${newProfile.gender} · ${formCity}`,
+      resultBadge: `${newProfile.gender} · ${formPlace.displayName}`,
       tone: 'positive',
       detail: `${preview.trueSolarDate} ${preview.trueSolarTime} (${preview.shichenLabel})`,
     });
@@ -1105,43 +1103,13 @@ export const ZiweiTool: React.FC<ToolProps> = ({ onRecord }) => {
               </label>
             </div>
 
-            {/* 出生地点与经度（真太阳时换算） */}
+            {/* 省 / 市 / 区三级联动出生地点（真太阳时换算） */}
             <div className="space-y-2 pt-0.5">
-              <div className="grid grid-cols-3 gap-2.5 items-end">
-                <label className="col-span-2 space-y-1">
-                  <span className="text-[11px] text-stone-400 inline-flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-[#C8A96E]" />
-                    出生地点
-                  </span>
-                  <select
-                    value={formCity}
-                    onChange={(e) => {
-                      const nextName = e.target.value;
-                      setFormCity(nextName);
-                      const found = BIRTH_CITIES.find((c) => c.name === nextName);
-                      if (found) setFormLongitude(found.longitude);
-                    }}
-                    className="w-full bg-[#1B1815] border border-stone-700 focus:border-[#C8A96E] px-2 py-1.5 text-xs text-[#EFE9DC] focus:outline-none"
-                  >
-                    {BIRTH_CITIES.map((c) => (
-                      <option key={c.name} value={c.name}>
-                        {c.name} · {c.region}（{c.longitude >= 0 ? `E${c.longitude}°` : `W${Math.abs(c.longitude)}°`}）
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="space-y-1">
-                  <span className="text-[11px] text-stone-400">经度(°)</span>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={formLongitude}
-                    onChange={(e) => setFormLongitude(Number(e.target.value) || 120)}
-                    className="w-full bg-[#1B1815] border border-stone-700 focus:border-[#C8A96E] px-2 py-1.5 text-xs text-[#EFE9DC] focus:outline-none tabular-nums"
-                  />
-                </label>
-              </div>
+              <BirthPlacePicker
+                value={formPlace}
+                onChange={setFormPlace}
+                label="出生地点（省 / 市 / 区）"
+              />
 
               <div className="flex items-center justify-between gap-2 text-[11px]">
                 {formCalendar === 'solar' ? (

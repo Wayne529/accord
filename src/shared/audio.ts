@@ -108,40 +108,155 @@ export function playCoinLandSound(enabled: boolean) {
   });
 }
 
-/** 摇签筒竹签清脆碰撞声（多声部短促木竹敲击） */
+let cachedNoiseBuffer: AudioBuffer | null = null;
+
+function getNoiseBuffer(ctx: AudioContext): AudioBuffer {
+  if (cachedNoiseBuffer && cachedNoiseBuffer.sampleRate === ctx.sampleRate) {
+    return cachedNoiseBuffer;
+  }
+  const len = Math.floor(ctx.sampleRate * 0.25);
+  const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  cachedNoiseBuffer = buffer;
+  return buffer;
+}
+
+/**
+ * 物理建模单次「竹签击打中空竹筒」声：
+ * 1) 短促冲击噪点激励竹筒中空腔体共鸣（450~580Hz + 1250~1650Hz）
+ * 2) 高频干竹清脆撞击“嗒”声（2200~3400Hz）
+ */
+function playBambooTubeStrike(
+  ctx: AudioContext,
+  startTime: number,
+  pitchScale: number,
+  intensity: number
+) {
+  const noiseBuf = getNoiseBuffer(ctx);
+
+  // Layer 1: 竹筒中空腔体“笃”共鸣（双共振峰带通滤波）
+  const bodySrc = ctx.createBufferSource();
+  bodySrc.buffer = noiseBuf;
+  const bodyFilter = ctx.createBiquadFilter();
+  bodyFilter.type = 'bandpass';
+  bodyFilter.frequency.setValueAtTime(510 * pitchScale, startTime);
+  bodyFilter.Q.setValueAtTime(11, startTime);
+
+  const bodyGain = ctx.createGain();
+  bodyGain.gain.setValueAtTime(0.0001, startTime);
+  bodyGain.gain.linearRampToValueAtTime(intensity * 0.95, startTime + 0.0025);
+  bodyGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.068);
+
+  bodySrc.connect(bodyFilter);
+  bodyFilter.connect(bodyGain);
+  bodyGain.connect(ctx.destination);
+  bodySrc.start(startTime);
+  bodySrc.stop(startTime + 0.075);
+
+  // Layer 2: 竹壁次谐波木质泛音（1380Hz 附近，赋予老竹筒厚实硬朗感）
+  const wallSrc = ctx.createBufferSource();
+  wallSrc.buffer = noiseBuf;
+  const wallFilter = ctx.createBiquadFilter();
+  wallFilter.type = 'bandpass';
+  wallFilter.frequency.setValueAtTime(1380 * pitchScale, startTime);
+  wallFilter.Q.setValueAtTime(14, startTime);
+
+  const wallGain = ctx.createGain();
+  wallGain.gain.setValueAtTime(0.0001, startTime);
+  wallGain.gain.linearRampToValueAtTime(intensity * 0.72, startTime + 0.0018);
+  wallGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.042);
+
+  wallSrc.connect(wallFilter);
+  wallFilter.connect(wallGain);
+  wallGain.connect(ctx.destination);
+  wallSrc.start(startTime);
+  wallSrc.stop(startTime + 0.05);
+
+  // Layer 3: 竹签尖端干脆敲击“嗒”高频瞬态
+  const clackSrc = ctx.createBufferSource();
+  clackSrc.buffer = noiseBuf;
+  const clackFilter = ctx.createBiquadFilter();
+  clackFilter.type = 'bandpass';
+  clackFilter.frequency.setValueAtTime(2650 * pitchScale, startTime);
+  clackFilter.Q.setValueAtTime(7.5, startTime);
+
+  const clackGain = ctx.createGain();
+  clackGain.gain.setValueAtTime(0.0001, startTime);
+  clackGain.gain.linearRampToValueAtTime(intensity * 0.55, startTime + 0.0012);
+  clackGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.022);
+
+  clackSrc.connect(clackFilter);
+  clackFilter.connect(clackGain);
+  clackGain.connect(ctx.destination);
+  clackSrc.start(startTime);
+  clackSrc.stop(startTime + 0.028);
+}
+
+/** 多根竹签摩擦签筒内壁的轻微“唰啦”声 */
+function playBambooRustle(ctx: AudioContext, startTime: number, duration: number, intensity: number) {
+  const src = ctx.createBufferSource();
+  src.buffer = getNoiseBuffer(ctx);
+  src.loop = true;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(2100, startTime);
+  filter.frequency.linearRampToValueAtTime(2900, startTime + duration * 0.5);
+  filter.frequency.linearRampToValueAtTime(1750, startTime + duration);
+  filter.Q.setValueAtTime(2.4, startTime);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, startTime);
+  gain.gain.linearRampToValueAtTime(intensity, startTime + duration * 0.35);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  src.start(startTime);
+  src.stop(startTime + duration + 0.01);
+}
+
+/** 摇签筒：真实竹签群击打中空老竹筒的“唰-嗒嗒笃”连贯摇签声 */
 export function playBambooShakeSound(enabled: boolean) {
   if (!enabled) return;
   const ctx = getAudioContext();
   if (!ctx) return;
   const now = ctx.currentTime;
 
-  const hits = [
-    { t: 0.02, f: 920, g: 0.16 },
-    { t: 0.08, f: 1180, g: 0.12 },
-    { t: 0.14, f: 840, g: 0.18 },
-    { t: 0.23, f: 1050, g: 0.15 },
-    { t: 0.30, f: 1290, g: 0.11 },
-    { t: 0.39, f: 880, g: 0.17 },
-    { t: 0.48, f: 1140, g: 0.14 },
-    { t: 0.57, f: 960, g: 0.16 },
-    { t: 0.68, f: 1220, g: 0.12 },
-    { t: 0.79, f: 910, g: 0.13 },
-  ];
+  // 4 个自然摇筒往复节拍，每拍含竹签摩擦 + 3~4 声错落竹签撞壁
+  const strokes = [0.02, 0.24, 0.47, 0.71];
+  strokes.forEach((baseT, idx) => {
+    const strokeIntensity = idx === 1 || idx === 2 ? 0.52 : 0.42;
+    playBambooRustle(ctx, now + baseT, 0.13, 0.075);
 
-  hits.forEach(({ t, f, g }) => {
-    playWoodKnock(ctx, now + t, f, g);
+    const microHits = [
+      { dt: 0.012, p: 0.94 + Math.random() * 0.14, g: strokeIntensity * 0.78 },
+      { dt: 0.046, p: 1.04 + Math.random() * 0.18, g: strokeIntensity },
+      { dt: 0.088, p: 0.88 + Math.random() * 0.16, g: strokeIntensity * 0.85 },
+      { dt: 0.132, p: 1.12 + Math.random() * 0.14, g: strokeIntensity * 0.58 },
+    ];
+
+    microHits.forEach(({ dt, p, g }) => {
+      playBambooTubeStrike(ctx, now + baseT + dt, p, g);
+    });
   });
 }
 
-/** 灵签滑落案台清脆定音 */
+/** 灵签滑出竹筒并清脆落定 */
 export function playLotDropSound(enabled: boolean) {
   if (!enabled) return;
   const ctx = getAudioContext();
   if (!ctx) return;
   const now = ctx.currentTime;
 
-  playWoodKnock(ctx, now + 0.01, 780, 0.28);
-  playWoodKnock(ctx, now + 0.09, 980, 0.14);
+  // 竹签滑出筒口的轻擦声 + 两下清脆竹击定音
+  playBambooRustle(ctx, now, 0.09, 0.065);
+  playBambooTubeStrike(ctx, now + 0.04, 1.06, 0.62);
+  playBambooTubeStrike(ctx, now + 0.125, 1.18, 0.34);
 }
 
 /** 分院帽思考时的神秘星尘琶音 */

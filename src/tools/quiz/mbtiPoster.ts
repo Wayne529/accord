@@ -1,5 +1,15 @@
 import type { MbtiResult } from './mbtiData';
 
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
 function drawWrappedText(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -88,25 +98,45 @@ export async function generateMbtiPoster(result: MbtiResult): Promise<string> {
   ctx.lineTo(W - 104, 152);
   ctx.stroke();
 
-  // 4. 巨型人格代号 + 中文称号 + 灵魂判词
-  ctx.textAlign = 'center';
+  // 4. 经典人物矢量插画 + 巨型人格代号 + 中文称号 + 灵魂判词
+  const base = import.meta.env.BASE_URL;
+  try {
+    const avatar = await loadImage(`${base}mbti/${result.code.toLowerCase()}.svg`);
+    const avGlow = ctx.createRadialGradient(255, 326, 20, 255, 326, 175);
+    avGlow.addColorStop(0, `${profile.accent}44`);
+    avGlow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = avGlow;
+    ctx.beginPath();
+    ctx.arc(255, 326, 175, 0, Math.PI * 2);
+    ctx.fill();
+
+    const targetH = 290;
+    const aspect = avatar.naturalWidth && avatar.naturalHeight ? avatar.naturalWidth / avatar.naturalHeight : 1;
+    const targetW = targetH * aspect;
+    ctx.drawImage(avatar, 255 - targetW / 2, 182, targetW, targetH);
+  } catch {
+    // ignore if avatar fails
+  }
+
+  ctx.textAlign = 'left';
   ctx.fillStyle = profile.accent;
-  ctx.font = '700 132px Georgia, "Times New Roman", serif';
-  ctx.fillText(fullCode, W / 2, 318);
+  ctx.font = '700 108px Georgia, "Times New Roman", serif';
+  ctx.fillText(fullCode, 440, 294);
 
   ctx.fillStyle = '#F7F1E5';
-  ctx.font = '700 62px "Songti SC", "STSong", "Noto Serif SC", serif';
-  ctx.fillText(profile.cnName, W / 2, 404);
+  ctx.font = '700 58px "Songti SC", "STSong", "Noto Serif SC", serif';
+  ctx.fillText(profile.cnName, 444, 374);
 
-  ctx.fillStyle = 'rgba(220, 212, 198, 0.65)';
-  ctx.font = '500 22px Georgia, serif';
+  ctx.fillStyle = 'rgba(220, 212, 198, 0.68)';
+  ctx.font = '500 21px Georgia, serif';
   const idText = identity === 'A' ? 'ASSERTIVE · 坚决稳态型' : 'TURBULENT · 敏锐精进型';
-  ctx.fillText(`${profile.enName}  /  ${idText}`, W / 2, 452);
+  ctx.fillText(`${profile.enName}  /  ${idText}`, 444, 424);
 
   // 灵魂判词
+  ctx.textAlign = 'center';
   ctx.fillStyle = '#E8CE96';
   ctx.font = '500 28px "Songti SC", "STSong", "Noto Serif SC", serif';
-  drawWrappedText(ctx, `「${profile.tagline}」`, W / 2, 520, 820, 44);
+  drawWrappedText(ctx, `「${profile.tagline}」`, W / 2, 526, 840, 44);
 
   // 5. 五维光谱信息图（核心视觉简图）
   const chartTop = 626;
