@@ -1,5 +1,14 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Volume2, VolumeX, Smartphone, Clock } from 'lucide-react';
+import {
+  Volume2,
+  VolumeX,
+  Smartphone,
+  Clock,
+  Flame,
+  Compass,
+  Moon,
+  Sparkles,
+} from 'lucide-react';
 import { TOOL_REGISTRY } from './tools/registry';
 import { useHistory } from './shared/history';
 import { useShake } from './shared/useShake';
@@ -8,11 +17,19 @@ import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
 import { DynamicIsland, type IslandState } from './components/DynamicIsland';
 import type { IslandTriggerPayload } from './tools/types';
 
+const TAB_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  divine: Flame,
+  ziwei: Compass,
+  dream: Moon,
+  quiz: Sparkles,
+};
+
 const SOUND_KEY = 'shunyi_sound_v1';
 
 export const App: React.FC = () => {
   const [activeToolId, setActiveToolId] = useState<string>(TOOL_REGISTRY[0].id);
   const [presetQuestion, setPresetQuestion] = useState<string | undefined>(undefined);
+  const [presetSubTool, setPresetSubTool] = useState<string | undefined>(undefined);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem(SOUND_KEY);
@@ -182,40 +199,59 @@ export const App: React.FC = () => {
           onRecord={addRecord}
           onIsland={triggerIsland}
           presetQuestion={presetQuestion}
-          onConsumePreset={() => setPresetQuestion(undefined)}
+          presetSubTool={presetSubTool}
+          onConsumePreset={() => {
+            setPresetQuestion(undefined);
+            setPresetSubTool(undefined);
+          }}
           onNavigateTool={(toolId, nextQuestion) => {
             if (nextQuestion) setPresetQuestion(nextQuestion);
-            setActiveToolId(toolId);
+            if (toolId === 'jiaobei' || toolId === 'coin' || toolId === 'lots') {
+              setPresetSubTool(toolId);
+              setActiveToolId('divine');
+            } else {
+              setActiveToolId(toolId);
+            }
           }}
         />
       </main>
 
-      {/* 固定底部器物切换栏（始终钉在屏幕底部安全区，不随内容滚动） */}
+      {/* 固定 4 栏底部主导航（始终钉在屏幕底部安全区，图标+宋体克制舒展） */}
       <nav
-        aria-label="器物切换"
-        className="relative z-30 shrink-0 w-full bg-[#0C0B0A]/92 backdrop-blur-md border-t border-stone-800/80 safe-nav"
+        aria-label="主导航"
+        className="relative z-30 shrink-0 w-full bg-[#0C0B0A]/94 backdrop-blur-md border-t border-stone-800/80 safe-nav"
       >
         <div
-          className="w-full max-w-md mx-auto px-3 pt-1.5 grid"
+          className="w-full max-w-md mx-auto px-4 pt-2 grid"
           style={{ gridTemplateColumns: `repeat(${TOOL_REGISTRY.length}, minmax(0, 1fr))` }}
         >
           {TOOL_REGISTRY.map((tool) => {
             const active = tool.id === activeTool.id;
+            const Icon = TAB_ICONS[tool.id];
             return (
               <button
                 key={tool.id}
                 type="button"
                 onClick={() => setActiveToolId(tool.id)}
-                className="relative py-2 flex flex-col items-center gap-1.5 cursor-pointer group"
+                className="relative py-1 flex flex-col items-center gap-1 cursor-pointer group"
               >
+                {Icon && (
+                  <Icon
+                    className={`w-[18px] h-[18px] stroke-[1.5] transition-colors ${
+                      active
+                        ? 'text-[#DFC186]'
+                        : 'text-stone-500 group-hover:text-stone-300'
+                    }`}
+                  />
+                )}
                 <span
-                  className={`font-serif-cn text-[12.5px] tracking-[0.14em] whitespace-nowrap transition-colors ${
+                  className={`font-serif-cn text-[11.5px] tracking-[0.2em] whitespace-nowrap transition-colors ${
                     active
-                      ? 'text-[#EFE9DC]'
+                      ? 'text-[#F2ECE0]'
                       : 'text-stone-500 group-hover:text-stone-300'
                   }`}
                 >
-                  {TOOL_REGISTRY.length >= 5 ? tool.shortName : tool.name}
+                  {tool.shortName}
                 </span>
                 <span
                   className={`h-[1.5px] transition-all duration-300 ${

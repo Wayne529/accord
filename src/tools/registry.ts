@@ -1,43 +1,25 @@
 import type { ToolModule } from './types';
-import { JiaobeiTool } from './jiaobei/JiaobeiTool';
-import { CoinTool } from './coin/CoinTool';
-import { LotsTool } from './lots/LotsTool';
+import { DivineHubTool } from './divine/DivineHubTool';
 import { ZiweiTool } from './ziwei/ZiweiTool';
 import { DreamTool } from './dream/DreamTool';
 import { QuizHubTool } from './quiz/QuizHubTool';
 
 /**
- * 「顺意 · Accord」工具注册表
- * 后续扩展电子木鱼、塔罗等玩法，只需在此追加模块即可自动出现在导航中。
+ * 「顺意 · Accord」一级导航注册表（固定 4 栏克制大类架构）：
+ * 问卦（圣杯/硬币/灵签） · 紫微（排盘/流年） · 解梦（夜梦占卜） · 趣测（霍格沃茨分院等）
  */
 export const TOOL_REGISTRY: ToolModule[] = [
   {
-    id: 'jiaobei',
-    name: '掷圣杯',
-    shortName: '圣杯',
-    subtitle: '一阴一阳，问心决疑',
+    id: 'divine',
+    name: '问卦',
+    shortName: '问卦',
+    subtitle: '圣杯 · 硬币 · 灵签',
     accent: 'vermilion',
-    Component: JiaobeiTool,
-  },
-  {
-    id: 'coin',
-    name: '抛硬币',
-    shortName: '硬币',
-    subtitle: '一念起落，化繁为简',
-    accent: 'gold',
-    Component: CoinTool,
-  },
-  {
-    id: 'lots',
-    name: '求灵签',
-    shortName: '灵签',
-    subtitle: '古寺摇竹，指点迷津',
-    accent: 'gold',
-    Component: LotsTool,
+    Component: DivineHubTool,
   },
   {
     id: 'ziwei',
-    name: '紫微盘',
+    name: '紫微',
     shortName: '紫微',
     subtitle: '星曜布盘，洞见格局',
     accent: 'gold',
@@ -45,7 +27,7 @@ export const TOOL_REGISTRY: ToolModule[] = [
   },
   {
     id: 'dream',
-    name: '解梦占卜',
+    name: '解梦',
     shortName: '解梦',
     subtitle: '夜梦观心，古意映照',
     accent: 'gold',
@@ -53,7 +35,7 @@ export const TOOL_REGISTRY: ToolModule[] = [
   },
   {
     id: 'quiz',
-    name: '趣味测试',
+    name: '趣测',
     shortName: '趣测',
     subtitle: '魔法分院，照见本心',
     accent: 'gold',

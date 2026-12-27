@@ -34,10 +34,15 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
 
   if (!open) return null;
 
-  const filtered =
-    filterTool === 'all'
-      ? records
-      : records.filter((r) => r.toolId === filterTool);
+  const matchesFilter = (toolId: string) => {
+    if (filterTool === 'all') return true;
+    if (filterTool === 'divine') {
+      return toolId === 'jiaobei' || toolId === 'coin' || toolId === 'lots';
+    }
+    return toolId === filterTool;
+  };
+
+  const filtered = records.filter((r) => matchesFilter(r.toolId));
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-end">

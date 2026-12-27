@@ -17,6 +17,7 @@ export interface ToolProps {
   onRecord: (entry: Omit<HistoryRecord, 'id' | 'timestamp'>) => void;
   onIsland?: (payload: IslandTriggerPayload) => void;
   presetQuestion?: string;
+  presetSubTool?: string;
   onConsumePreset?: () => void;
   onNavigateTool?: (toolId: string, presetQuestion?: string) => void;
 }
