@@ -24,7 +24,13 @@ import {
 import { TarotCardFace, TarotCardBackArt } from './TarotCardFace';
 import { generateTarotPoster } from './tarotPoster';
 import { haptics } from '../../shared/haptics';
-import { playMagicWhisperSound } from '../../shared/audio';
+import {
+  playTarotShuffleSound,
+  playTarotDrawSound,
+  playTarotFlipSound,
+  playTarotFlipAllSound,
+  playTarotBrushTickSound,
+} from '../../shared/audio';
 import { randomInt } from '../../shared/random';
 
 function shuffleDeck() {
@@ -87,7 +93,7 @@ export const TarotTool: React.FC<ToolProps> = ({ soundEnabled, onRecord }) => {
 
   const handleStartShuffle = () => {
     haptics.light();
-    playMagicWhisperSound(soundEnabled);
+    playTarotShuffleSound(soundEnabled);
     setShuffling(true);
     setPickedIndices([]);
     setDrawn([]);
@@ -105,6 +111,7 @@ export const TarotTool: React.FC<ToolProps> = ({ soundEnabled, onRecord }) => {
     if (rouletteIdx !== null) return;
 
     haptics.medium();
+    playTarotDrawSound(soundEnabled);
     const slotNum = pickedIndices.length;
     const nextPicked = [...pickedIndices, deckIdx];
     setPickedIndices(nextPicked);
@@ -128,7 +135,7 @@ export const TarotTool: React.FC<ToolProps> = ({ soundEnabled, onRecord }) => {
   const handleReshuffleInPick = () => {
     if (reshufflingFan || rouletteIdx !== null) return;
     haptics.light();
-    playMagicWhisperSound(soundEnabled);
+    playTarotShuffleSound(soundEnabled);
     setReshufflingFan(true);
     setPickedIndices([]);
     window.setTimeout(() => {
@@ -151,6 +158,7 @@ export const TarotTool: React.FC<ToolProps> = ({ soundEnabled, onRecord }) => {
     const timer = window.setInterval(() => {
       const randChoice = available[randomInt(0, available.length - 1)];
       setRouletteIdx(randChoice);
+      playTarotBrushTickSound(soundEnabled);
       ticks += 1;
       if (ticks >= totalTicks) {
         window.clearInterval(timer);
@@ -158,6 +166,7 @@ export const TarotTool: React.FC<ToolProps> = ({ soundEnabled, onRecord }) => {
         setRouletteIdx(null);
         // 直接落入当前空槽
         haptics.medium();
+        playTarotDrawSound(soundEnabled);
         const slotNum = pickedIndices.length;
         const nextPicked = [...pickedIndices, finalChoice];
         setPickedIndices(nextPicked);
@@ -206,6 +215,7 @@ export const TarotTool: React.FC<ToolProps> = ({ soundEnabled, onRecord }) => {
     }
 
     haptics.medium();
+    playTarotFlipSound(soundEnabled);
     const next = drawn.map((item, i) =>
       i === idx ? { ...item, revealed: true } : item
     );
@@ -215,6 +225,8 @@ export const TarotTool: React.FC<ToolProps> = ({ soundEnabled, onRecord }) => {
 
   const handleRevealAll = () => {
     haptics.success();
+    const unrevealedCount = drawn.filter((d) => !d.revealed).length;
+    playTarotFlipAllSound(soundEnabled, unrevealedCount || drawn.length);
     const next = drawn.map((item) => ({ ...item, revealed: true }));
     setDrawn(next);
     recordIfAllRevealed(next);

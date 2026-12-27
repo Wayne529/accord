@@ -259,6 +259,178 @@ export function playLotDropSound(enabled: boolean) {
   playBambooTubeStrike(ctx, now + 0.125, 1.18, 0.34);
 }
 
+/**
+ * 物理建模单次「厚磅磨砂塔罗牌纸张摩擦/轻弹」声（无电子振荡器，纯纸质滤波噪声）
+ */
+function playCardPaperSlide(
+  ctx: AudioContext,
+  startTime: number,
+  duration: number,
+  freqStart: number,
+  freqPeak: number,
+  freqEnd: number,
+  intensity: number,
+  q = 2.2
+) {
+  const src = ctx.createBufferSource();
+  src.buffer = getNoiseBuffer(ctx);
+  src.loop = true;
+
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.setValueAtTime(750, startTime);
+
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(freqStart, startTime);
+  bp.frequency.linearRampToValueAtTime(freqPeak, startTime + duration * 0.45);
+  bp.frequency.exponentialRampToValueAtTime(Math.max(400, freqEnd), startTime + duration);
+  bp.Q.setValueAtTime(q, startTime);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, startTime);
+  gain.gain.linearRampToValueAtTime(intensity, startTime + Math.min(0.018, duration * 0.25));
+  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+  src.connect(hp);
+  hp.connect(bp);
+  bp.connect(gain);
+  gain.connect(ctx.destination);
+
+  src.start(startTime);
+  src.stop(startTime + duration + 0.015);
+}
+
+/** 单张纸牌边缘轻弹“咔嗒”纸声（用于洗牌叠切与翻牌折弹） */
+function playCardEdgeFlick(
+  ctx: AudioContext,
+  startTime: number,
+  pitchScale: number,
+  intensity: number
+) {
+  const src = ctx.createBufferSource();
+  src.buffer = getNoiseBuffer(ctx);
+
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(2450 * pitchScale, startTime);
+  bp.Q.setValueAtTime(3.2, startTime);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, startTime);
+  gain.gain.linearRampToValueAtTime(intensity, startTime + 0.0018);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.022);
+
+  src.connect(bp);
+  bp.connect(gain);
+  gain.connect(ctx.destination);
+
+  src.start(startTime);
+  src.stop(startTime + 0.028);
+}
+
+/** 纸牌轻落绒布桌面的柔和闷响 */
+function playVelvetTableThud(ctx: AudioContext, startTime: number, intensity: number) {
+  const src = ctx.createBufferSource();
+  src.buffer = getNoiseBuffer(ctx);
+
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(340, startTime);
+  lp.frequency.exponentialRampToValueAtTime(120, startTime + 0.055);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, startTime);
+  gain.gain.linearRampToValueAtTime(intensity, startTime + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.06);
+
+  src.connect(lp);
+  lp.connect(gain);
+  gain.connect(ctx.destination);
+
+  src.start(startTime);
+  src.stop(startTime + 0.07);
+}
+
+/** 塔罗洗牌与展扇：真实厚磅纸牌搓切 + 牌扇“唰啦”展开 */
+export function playTarotShuffleSound(enabled: boolean) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // 1) 轻柔搓牌摩擦底噪
+  playCardPaperSlide(ctx, now + 0.01, 0.34, 1300, 2400, 1450, 0.14, 1.8);
+
+  // 2) 12 张纸牌叠切“唰嗒嗒嗒”自然微抖动节奏
+  let t = 0.02;
+  for (let i = 0; i < 12; i++) {
+    const pitch = 0.88 + Math.random() * 0.28;
+    const amp = (0.14 + Math.sin((i / 11) * Math.PI) * 0.14) * (0.85 + Math.random() * 0.3);
+    playCardEdgeFlick(ctx, now + t, pitch, amp);
+    t += 0.021 + Math.random() * 0.014;
+  }
+
+  // 3) 收尾展扇丝滑铺开 + 轻落绒布桌布
+  playCardPaperSlide(ctx, now + 0.32, 0.22, 1650, 3100, 1500, 0.16, 1.6);
+  playVelvetTableThud(ctx, now + 0.51, 0.22);
+}
+
+/** 塔罗抽牌：从牌扇中顺滑抽出单张厚磅纸牌并轻放祭坛 */
+export function playTarotDrawSound(enabled: boolean) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // 牌面离扇摩擦“嘶啦”
+  playCardPaperSlide(ctx, now, 0.115, 1750, 3450, 2050, 0.22, 2.0);
+  // 牌角脱离瞬间微弹
+  playCardEdgeFlick(ctx, now + 0.055, 1.08 + Math.random() * 0.1, 0.19);
+  // 轻落绒布桌面
+  playVelvetTableThud(ctx, now + 0.105, 0.24);
+}
+
+/** 塔罗翻牌：纸牌凌空翻转呼声 + 轻落定格 */
+export function playTarotFlipSound(enabled: boolean) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // 翻转空气掠过纸面
+  playCardPaperSlide(ctx, now, 0.13, 1250, 2900, 1550, 0.21, 1.7);
+  // 纸身翻正清脆一弹
+  playCardEdgeFlick(ctx, now + 0.068, 0.96 + Math.random() * 0.12, 0.22);
+  // 柔和落定绒布
+  playVelvetTableThud(ctx, now + 0.115, 0.28);
+}
+
+/** 塔罗一键全翻：错落连贯翻牌声 */
+export function playTarotFlipAllSound(enabled: boolean, count: number) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const n = Math.max(1, Math.min(count, 5));
+
+  for (let i = 0; i < n; i++) {
+    const offset = i * 0.095;
+    playCardPaperSlide(ctx, now + offset, 0.11, 1300 + i * 110, 2850 + i * 120, 1600, 0.18, 1.8);
+    playCardEdgeFlick(ctx, now + offset + 0.058, 0.94 + i * 0.04, 0.2);
+    playVelvetTableThud(ctx, now + offset + 0.098, 0.24);
+  }
+}
+
+/** 灵犀代抽掠过牌背的极轻纸缘触碰声 */
+export function playTarotBrushTickSound(enabled: boolean) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  playCardEdgeFlick(ctx, now, 1.15 + Math.random() * 0.2, 0.09);
+}
+
 /** 分院帽思考时的神秘星尘琶音 */
 export function playMagicWhisperSound(enabled: boolean) {
   if (!enabled) return;
