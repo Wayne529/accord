@@ -30,9 +30,9 @@ export const DivineHubTool: React.FC<ToolProps> = (props) => {
   }, [props.presetSubTool]);
 
   return (
-    <div className="flex flex-col flex-1 w-full">
+    <div className="h-full min-h-0 overflow-hidden flex flex-col w-full">
       {/* 极简二级切换栏（不占过多高度，保留 3D 沉浸案台主视觉） */}
-      <div className="shrink-0 w-full max-w-md mx-auto px-6 pb-2 flex items-center justify-center gap-7">
+      <div className="shrink-0 w-full max-w-md mx-auto px-6 pb-1.5 flex items-center justify-center gap-7">
         {SUB_TOOLS.map((item) => {
           const active = item.id === subId;
           return (
@@ -56,7 +56,7 @@ export const DivineHubTool: React.FC<ToolProps> = (props) => {
       </div>
 
       {/* 对应 3D 器物子模块 */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
         {subId === 'jiaobei' && <JiaobeiTool {...props} />}
         {subId === 'coin' && <CoinTool {...props} />}
         {subId === 'lots' && <LotsTool {...props} />}

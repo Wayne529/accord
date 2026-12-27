@@ -165,11 +165,11 @@ function getRestingTransform(
   face: CupFace,
   jitter = false
 ): { pos: THREE.Vector3; rot: THREE.Euler } {
-  const jx = jitter ? (Math.random() - 0.5) * 0.42 : 0;
-  const jz = jitter ? (Math.random() - 0.5) * 0.45 : 0;
-  const jyRot = jitter ? (Math.random() - 0.5) * 0.72 : 0;
+  const jx = jitter ? (Math.random() - 0.5) * 0.3 : 0;
+  const jz = jitter ? (Math.random() - 0.5) * 0.34 : 0;
+  const jyRot = jitter ? (Math.random() - 0.5) * 0.65 : 0;
 
-  const baseX = side === 'left' ? -0.96 : 0.96;
+  const baseX = side === 'left' ? -0.86 : 0.86;
   const baseYaw = side === 'left' ? 0.24 : Math.PI - 0.24;
 
   if (face === 'convex') {
@@ -221,8 +221,8 @@ export const JiaobeiStage3D: React.FC<JiaobeiStage3DProps> = ({
     const width = container.clientWidth || 380;
     const height = container.clientHeight || 420;
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 50);
-    camera.position.set(0, 5.4, 4.9);
-    camera.lookAt(0, 0.15, 0.08);
+    camera.position.set(0, 6.5, 5.9);
+    camera.lookAt(0, 0.1, 0.05);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,

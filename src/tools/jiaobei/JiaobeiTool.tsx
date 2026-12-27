@@ -253,9 +253,9 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
     : null;
 
   return (
-    <div className="relative flex flex-col flex-1 w-full max-w-md mx-auto">
-      {/* 顶部极简问事栏与三圣杯微开关 */}
-      <div className="z-10 px-6 pt-1 flex items-center justify-between gap-4">
+    <div className="relative h-full min-h-0 overflow-hidden flex flex-col w-full max-w-md mx-auto">
+      {/* 顶部极简问事栏与三圣杯微开关（固定不滚动） */}
+      <div className="shrink-0 z-10 px-6 pt-1 pb-1 flex items-center justify-between gap-4">
         <input
           type="text"
           value={question}
@@ -306,7 +306,7 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
         </div>
       </div>
 
-      {/* 中央全屏沉浸 3D 桃木圣杯案台（点击任意处即可起掷） */}
+      {/* 中央沉浸 3D 桃木圣杯案台（固定在上方不随下方内容滚动，四周留白舒展） */}
       <div
         role="button"
         tabIndex={0}
@@ -314,7 +314,7 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') handleToss();
         }}
-        className="relative flex-1 min-h-[280px] w-full cursor-pointer select-none"
+        className="shrink-0 relative w-full h-[38%] min-h-[210px] max-h-[296px] cursor-pointer select-none"
       >
         <JiaobeiStage3D
           leftFace={leftFace}
@@ -326,7 +326,7 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
 
         {/* 未投掷或投掷中的极简水墨提示 */}
         {tossing && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-4 text-center">
+          <div className="pointer-events-none absolute inset-x-0 bottom-3 text-center">
             <span className="font-serif-cn text-xs tracking-[0.4em] text-[#C8A96E]/80 animate-pulse">
               诚 心 起 掷
             </span>
@@ -334,10 +334,10 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
         )}
       </div>
 
-      {/* 底部结果解析与决断建议区（无厚重卡片感，细线分隔） */}
-      <div className="z-10 px-6 pb-3">
+      {/* 底部结果解析与决断建议区（单屏完整展示；若内容超出仅此区域内部滚动，圣杯画面始终固定） */}
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain z-10 px-6 pb-3">
         {guidance && !tossing ? (
-          <div className="animate-fade-up border-t border-stone-800/90 pt-3.5">
+          <div className="animate-fade-up border-t border-stone-800/90 pt-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span
@@ -370,7 +370,7 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
             </div>
 
             {guideExpanded && (
-              <div className="mt-3 space-y-2 text-[13px] leading-relaxed">
+              <div className="mt-2.5 space-y-1.5 text-[13px] leading-relaxed">
                 <p className="text-[#E6DFD2]">{guidance.verdict}</p>
                 <div className="border-l border-[#C8A96E]/45 pl-3 py-0.5">
                   <p className="text-[11px] tracking-[0.16em] text-[#C8A96E] mb-0.5">
@@ -383,7 +383,7 @@ export const JiaobeiTool: React.FC<ToolProps> = ({
               </div>
             )}
 
-            <div className="mt-3.5 flex items-center justify-between">
+            <div className="mt-3 flex items-center justify-between">
               <span className="text-[11px] text-stone-500">
                 {shakeEnabled ? '轻触案台或晃动手机再掷' : '轻触案台任意处可再掷'}
               </span>

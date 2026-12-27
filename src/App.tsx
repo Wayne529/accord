@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Volume2,
   VolumeX,
@@ -14,8 +14,6 @@ import { useHistory } from './shared/history';
 import { useShake } from './shared/useShake';
 import { HistoryDrawer } from './components/HistoryDrawer';
 import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
-import { DynamicIsland, type IslandState } from './components/DynamicIsland';
-import type { IslandTriggerPayload } from './tools/types';
 
 const TAB_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   divine: Flame,
@@ -41,49 +39,6 @@ export const App: React.FC = () => {
   const [shakeEnabled, setShakeEnabled] = useState<boolean>(false);
   const [shakeHint, setShakeHint] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState<boolean>(false);
-  const [island, setIsland] = useState<IslandState>({
-    visible: false,
-    mode: 'result',
-    title: '',
-    tone: 'gold',
-  });
-  const islandTimerRef = useRef<number | null>(null);
-
-  const triggerIsland = useCallback((payload: IslandTriggerPayload) => {
-    if (islandTimerRef.current) {
-      window.clearTimeout(islandTimerRef.current);
-      islandTimerRef.current = null;
-    }
-    setIsland({
-      visible: true,
-      mode: payload.mode,
-      shortLabel: payload.shortLabel,
-      title: payload.title,
-      subtitle: payload.subtitle,
-      tone: payload.tone ?? 'gold',
-    });
-
-    if (payload.mode === 'result') {
-      const wait = payload.durationMs ?? 2800;
-      islandTimerRef.current = window.setTimeout(() => {
-        setIsland((prev) => ({ ...prev, visible: false }));
-      }, wait);
-    }
-  }, []);
-
-  const dismissIsland = useCallback(() => {
-    if (islandTimerRef.current) {
-      window.clearTimeout(islandTimerRef.current);
-      islandTimerRef.current = null;
-    }
-    setIsland((prev) => ({ ...prev, visible: false }));
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (islandTimerRef.current) window.clearTimeout(islandTimerRef.current);
-    };
-  }, []);
 
   const { records, addRecord, clearHistory } = useHistory();
   const { requestPermission } = useShake(() => {}, false);
@@ -117,18 +72,11 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="h-[100dvh] overflow-hidden flex flex-col altar-backdrop altar-grain text-[#EFE9DC]">
-      <DynamicIsland island={island} onDismiss={dismissIsland} />
+    <div className="fixed inset-0 overflow-hidden flex flex-col altar-backdrop altar-grain text-[#EFE9DC]">
       <PwaUpdatePrompt />
 
-      {/* 极简透明顶栏（固定顶部，灵动岛大卡展开时自动丝滑隐退让位） */}
-      <header
-        className={`relative z-30 shrink-0 w-full max-w-md mx-auto px-5 safe-header pb-2.5 flex items-center justify-between transition-opacity duration-200 ${
-          island.visible && island.mode === 'result'
-            ? 'opacity-0 pointer-events-none'
-            : 'opacity-100'
-        }`}
-      >
+      {/* 极简透明顶栏（固定顶部） */}
+      <header className="relative z-30 shrink-0 w-full max-w-md mx-auto px-5 safe-header pb-2 flex items-center justify-between">
         <div className="flex items-baseline gap-2.5 pl-1">
           <h1 className="font-serif-cn text-[22px] font-semibold tracking-[0.26em] text-[#F2ECE0]">
             顺意
@@ -191,13 +139,18 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* 独立可滚动主内容区（仅中间内容滚动，顶栏与底栏始终固定） */}
-      <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col">
+      {/* 主内容区：3D 问卦页锁定画布仅内部下方滚动，其余长文页整体滚动 */}
+      <main
+        className={
+          activeTool.id === 'divine'
+            ? 'flex-1 min-h-0 overflow-hidden flex flex-col'
+            : 'flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col'
+        }
+      >
         <ActiveComponent
           soundEnabled={soundEnabled}
           shakeEnabled={shakeEnabled}
           onRecord={addRecord}
-          onIsland={triggerIsland}
           presetQuestion={presetQuestion}
           presetSubTool={presetSubTool}
           onConsumePreset={() => {
