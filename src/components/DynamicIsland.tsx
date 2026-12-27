@@ -86,9 +86,9 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({ island, onDismiss 
         aria-live="polite"
         className="di-spring relative bg-black overflow-hidden flex flex-col justify-between"
         style={{
-          width: isResult ? 'min(calc(100vw - 28px), 336px)' : isLoading ? '236px' : '126px',
-          height: isResult ? '92px' : '37px',
-          borderRadius: isResult ? '34px' : '20px',
+          width: isResult ? 'min(calc(100vw - 24px), 344px)' : isLoading ? '236px' : '126px',
+          height: isResult ? '86px' : '37px',
+          borderRadius: isResult ? '32px' : '20px',
           opacity: isVisible ? 1 : 0,
           boxShadow: glowShadow,
         }}
@@ -122,26 +122,26 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({ island, onDismiss 
           </span>
         </div>
 
-        {/* 下半 55px 区域：result 展开态内容（完全在硬件灵动岛正下方，清晰无遮挡） */}
+        {/* 下半 49px 区域：result 展开态内容（完全在硬件灵动岛正下方，高对比度清晰呈现） */}
         <div
-          className={`h-[55px] px-5 pb-1.5 flex items-center justify-between gap-3 transition-opacity duration-250 ${
-            isResult ? 'opacity-100 delay-100' : 'opacity-0'
+          className={`h-[49px] px-5 pb-1 flex items-center justify-between gap-3 transition-opacity duration-200 ${
+            isResult ? 'opacity-100 delay-75' : 'opacity-0'
           }`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${dotColor}`} />
             <div className="flex items-baseline gap-2 truncate">
-              <span className="font-serif-cn text-sm font-semibold tracking-[0.18em] text-[#F5EFE4] truncate">
+              <span className="font-serif-cn text-[15px] font-semibold tracking-[0.18em] text-white truncate">
                 {island.title}
               </span>
               {island.subtitle && (
-                <span className="text-[11px] tracking-[0.06em] text-stone-400 truncate">
+                <span className="text-xs tracking-[0.06em] text-[#E6DFD2]/90 truncate">
                   {island.subtitle}
                 </span>
               )}
             </div>
           </div>
-          <span className="text-[10px] tracking-[0.2em] text-[#C8A96E]/75 uppercase shrink-0">
+          <span className="text-[10px] tracking-[0.22em] text-[#E5C687] uppercase shrink-0">
             Accord
           </span>
         </div>

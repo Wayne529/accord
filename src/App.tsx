@@ -47,7 +47,7 @@ export const App: React.FC = () => {
     });
 
     if (payload.mode === 'result') {
-      const wait = payload.durationMs ?? 2400;
+      const wait = payload.durationMs ?? 2800;
       islandTimerRef.current = window.setTimeout(() => {
         setIsland((prev) => ({ ...prev, visible: false }));
       }, wait);
@@ -104,8 +104,14 @@ export const App: React.FC = () => {
       <DynamicIsland island={island} onDismiss={dismissIsland} />
       <PwaUpdatePrompt />
 
-      {/* 极简透明顶栏（完整避开 iOS 灵动岛/状态栏并扩大触控热区） */}
-      <header className="relative z-30 w-full max-w-md mx-auto px-5 safe-header pb-2.5 flex items-center justify-between">
+      {/* 极简透明顶栏（灵动岛大卡展开时自动丝滑隐退让位，避免与黑胶囊重叠） */}
+      <header
+        className={`relative z-30 w-full max-w-md mx-auto px-5 safe-header pb-2.5 flex items-center justify-between transition-opacity duration-200 ${
+          island.visible && island.mode === 'result'
+            ? 'opacity-0 pointer-events-none'
+            : 'opacity-100'
+        }`}
+      >
         <div className="flex items-baseline gap-2.5 pl-1">
           <h1 className="font-serif-cn text-[22px] font-semibold tracking-[0.26em] text-[#F2ECE0]">
             顺意
