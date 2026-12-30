@@ -23,14 +23,70 @@ interface MbtiQuizProps extends ToolProps {
   onBack: () => void;
 }
 
-const LIKERT_SCALE: Array<{ value: number; size: string; tone: string; label: string }> = [
-  { value: 3, size: 'w-11 h-11', tone: 'border-emerald-400/75 hover:bg-emerald-400/20', label: '非常同意' },
-  { value: 2, size: 'w-9 h-9', tone: 'border-emerald-400/55 hover:bg-emerald-400/15', label: '同意' },
-  { value: 1, size: 'w-7 h-7', tone: 'border-emerald-400/35 hover:bg-emerald-400/12', label: '略同意' },
-  { value: 0, size: 'w-6 h-6', tone: 'border-stone-600 hover:bg-stone-600/25', label: '中立' },
-  { value: -1, size: 'w-7 h-7', tone: 'border-purple-400/35 hover:bg-purple-400/12', label: '略反对' },
-  { value: -2, size: 'w-9 h-9', tone: 'border-purple-400/55 hover:bg-purple-400/15', label: '反对' },
-  { value: -3, size: 'w-11 h-11', tone: 'border-purple-400/75 hover:bg-purple-400/20', label: '非常反对' },
+const LIKERT_SCALE: Array<{
+  value: number;
+  size: string;
+  tone: string;
+  activeTone: string;
+  dotColor: string;
+  label: string;
+}> = [
+  {
+    value: 3,
+    size: 'w-11 h-11',
+    tone: 'border-emerald-400/75 hover:bg-emerald-400/20',
+    activeTone: 'border-emerald-300 bg-emerald-400/30 ring-2 ring-emerald-300/45 scale-105',
+    dotColor: 'bg-emerald-200',
+    label: '非常同意',
+  },
+  {
+    value: 2,
+    size: 'w-9 h-9',
+    tone: 'border-emerald-400/55 hover:bg-emerald-400/15',
+    activeTone: 'border-emerald-300 bg-emerald-400/28 ring-2 ring-emerald-300/40 scale-105',
+    dotColor: 'bg-emerald-200',
+    label: '同意',
+  },
+  {
+    value: 1,
+    size: 'w-7 h-7',
+    tone: 'border-emerald-400/35 hover:bg-emerald-400/12',
+    activeTone: 'border-emerald-300 bg-emerald-400/25 ring-2 ring-emerald-300/35 scale-105',
+    dotColor: 'bg-emerald-200',
+    label: '略同意',
+  },
+  {
+    value: 0,
+    size: 'w-6 h-6',
+    tone: 'border-stone-600 hover:bg-stone-600/25',
+    activeTone: 'border-[#DFC186] bg-[#C8A96E]/30 ring-2 ring-[#C8A96E]/40 scale-110',
+    dotColor: 'bg-[#F5E1B8]',
+    label: '中立',
+  },
+  {
+    value: -1,
+    size: 'w-7 h-7',
+    tone: 'border-purple-400/35 hover:bg-purple-400/12',
+    activeTone: 'border-purple-300 bg-purple-400/25 ring-2 ring-purple-300/35 scale-105',
+    dotColor: 'bg-purple-200',
+    label: '略反对',
+  },
+  {
+    value: -2,
+    size: 'w-9 h-9',
+    tone: 'border-purple-400/55 hover:bg-purple-400/15',
+    activeTone: 'border-purple-300 bg-purple-400/28 ring-2 ring-purple-300/40 scale-105',
+    dotColor: 'bg-purple-200',
+    label: '反对',
+  },
+  {
+    value: -3,
+    size: 'w-11 h-11',
+    tone: 'border-purple-400/75 hover:bg-purple-400/20',
+    activeTone: 'border-purple-300 bg-purple-400/30 ring-2 ring-purple-300/45 scale-105',
+    dotColor: 'bg-purple-200',
+    label: '非常反对',
+  },
 ];
 
 type ResultTab = 'overview' | 'cognitive' | 'career' | 'love';
@@ -63,7 +119,8 @@ export const MbtiQuiz: React.FC<MbtiQuizProps> = ({ onRecord, onBack }) => {
 
   const handleAnswer = (val: number) => {
     haptics.light();
-    const next = [...answers, val];
+    const next = [...answers];
+    next[stepIndex] = val;
     if (stepIndex + 1 < total) {
       setAnswers(next);
       setStepIndex(stepIndex + 1);
@@ -84,6 +141,12 @@ export const MbtiQuiz: React.FC<MbtiQuizProps> = ({ onRecord, onBack }) => {
       });
     }
   };
+
+  const currentSavedAnswer = answers[stepIndex];
+  const currentSavedOption =
+    currentSavedAnswer !== undefined
+      ? LIKERT_SCALE.find((item) => item.value === currentSavedAnswer)
+      : undefined;
 
   const handleCreatePoster = async () => {
     if (!result || savingPoster) return;
@@ -232,44 +295,76 @@ export const MbtiQuiz: React.FC<MbtiQuizProps> = ({ onRecord, onBack }) => {
               </h2>
             </div>
 
-            {/* 7 级圆环量表（官网经典同意 <-> 反对梯度） */}
+            {/* 7 级圆环量表（官网经典同意 <-> 反对梯度，返回上一题时高亮回显已选项） */}
             <div className="pt-4 space-y-3.5">
               <div className="flex items-center justify-between gap-1.5 px-1">
-                {LIKERT_SCALE.map((item) => (
-                  <button
-                    key={item.value}
-                    type="button"
-                    onClick={() => handleAnswer(item.value)}
-                    aria-label={item.label}
-                    title={item.label}
-                    className={`${item.size} rounded-full border-2 ${item.tone} flex items-center justify-center active:scale-90 transition-all cursor-pointer`}
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-current opacity-25" />
-                  </button>
-                ))}
+                {LIKERT_SCALE.map((item) => {
+                  const isSelected = currentSavedAnswer === item.value;
+                  return (
+                    <button
+                      key={item.value}
+                      type="button"
+                      onClick={() => handleAnswer(item.value)}
+                      aria-label={item.label}
+                      aria-pressed={isSelected}
+                      title={item.label}
+                      className={`${item.size} rounded-full border-2 ${
+                        isSelected ? item.activeTone : item.tone
+                      } flex items-center justify-center active:scale-90 transition-all cursor-pointer`}
+                    >
+                      <span
+                        className={
+                          isSelected
+                            ? `w-2.5 h-2.5 rounded-full ${item.dotColor} shadow-sm`
+                            : 'w-1.5 h-1.5 rounded-full bg-current opacity-25'
+                        }
+                      />
+                    </button>
+                  );
+                })}
               </div>
               <div className="flex items-center justify-between text-xs px-1">
                 <span className="text-emerald-300/90 tracking-[0.12em]">非常同意</span>
                 <span className="text-stone-500 text-[11px]">中立</span>
                 <span className="text-purple-300/90 tracking-[0.12em]">非常反对</span>
               </div>
+
+              {currentSavedOption && (
+                <div className="pt-1 text-center">
+                  <span className="inline-block text-[11px] tracking-[0.14em] px-2.5 py-0.5 border border-[#C8A96E]/40 bg-[#C8A96E]/10 text-[#E8CE96]">
+                    已选：{currentSavedOption.label}（可直接改选）
+                  </span>
+                </div>
+              )}
             </div>
           </div>
 
-          {stepIndex > 0 && (
-            <div className="flex justify-start">
+          <div className="flex items-center justify-between min-h-[24px]">
+            {stepIndex > 0 ? (
               <button
                 type="button"
-                onClick={() => {
-                  setStepIndex((i) => Math.max(0, i - 1));
-                  setAnswers((prev) => prev.slice(0, -1));
-                }}
-                className="text-xs text-stone-500 hover:text-stone-300 transition-colors cursor-pointer"
+                onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+                className="text-xs text-stone-400 hover:text-[#E8CE96] transition-colors cursor-pointer"
               >
                 ← 返回上一题
               </button>
-            </div>
-          )}
+            ) : (
+              <span />
+            )}
+
+            {currentSavedOption && stepIndex + 1 < total && (
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.light();
+                  setStepIndex((i) => i + 1);
+                }}
+                className="text-xs text-[#DFC186] hover:text-[#F5E1B8] transition-colors cursor-pointer"
+              >
+                保留并下一题 →
+              </button>
+            )}
+          </div>
         </div>
       )}
 

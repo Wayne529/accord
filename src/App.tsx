@@ -16,6 +16,7 @@ import {
   Bell,
   BookMarked,
   ScrollText,
+  FlameKindling,
 } from 'lucide-react';
 import { TOOL_REGISTRY } from './tools/registry';
 import { useHistory } from './shared/history';
@@ -34,11 +35,12 @@ const TAB_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   muyu: Bell,
   answers: BookMarked,
   bazi: ScrollText,
+  stoic: FlameKindling,
   quiz: Sparkles,
 };
 
 const PRIMARY_TOOL_IDS = ['divine', 'ziwei', 'tarot', 'quiz'] as const;
-const MORE_TOOL_IDS = ['bazi', 'zodiac', 'almanac', 'dream', 'muyu', 'answers'] as const;
+const MORE_TOOL_IDS = ['bazi', 'zodiac', 'almanac', 'dream', 'muyu', 'answers', 'stoic'] as const;
 
 const SOUND_KEY = 'shunyi_sound_v1';
 
@@ -206,7 +208,8 @@ export const App: React.FC = () => {
           activeTool.id === 'ziwei' ||
           activeTool.id === 'tarot' ||
           activeTool.id === 'muyu' ||
-          activeTool.id === 'answers'
+          activeTool.id === 'answers' ||
+          activeTool.id === 'stoic'
             ? 'flex-1 min-h-0 overflow-hidden flex flex-col'
             : 'flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col'
         }

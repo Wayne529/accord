@@ -586,6 +586,80 @@ export function playBookCloseSound(enabled: boolean) {
   playVelvetTableThud(ctx, now + 0.065, 0.36);
 }
 
+/** 观心焚炉 · 宣纸引燃、细微火星噼啪与尘埃落定清磬声 */
+export function playFireBurnSound(enabled: boolean) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // 1) 柔和火焰低频呼啸底噪（约 2.1s）
+  const flameSrc = ctx.createBufferSource();
+  flameSrc.buffer = getNoiseBuffer(ctx);
+  flameSrc.loop = true;
+
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'bandpass';
+  lp.frequency.setValueAtTime(240, now);
+  lp.frequency.linearRampToValueAtTime(540, now + 0.65);
+  lp.frequency.exponentialRampToValueAtTime(190, now + 2.15);
+  lp.Q.setValueAtTime(1.1, now);
+
+  const flameGain = ctx.createGain();
+  flameGain.gain.setValueAtTime(0.0001, now);
+  flameGain.gain.linearRampToValueAtTime(0.28, now + 0.25);
+  flameGain.gain.linearRampToValueAtTime(0.22, now + 1.35);
+  flameGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+
+  flameSrc.connect(lp);
+  lp.connect(flameGain);
+  flameGain.connect(ctx.destination);
+  flameSrc.start(now);
+  flameSrc.stop(now + 2.25);
+
+  // 2) 纸张燃烧的细碎火星“噼啪”声（14 颗错落微爆）
+  for (let i = 0; i < 14; i++) {
+    const dt = 0.08 + i * 0.13 + Math.random() * 0.07;
+    const crackleSrc = ctx.createBufferSource();
+    crackleSrc.buffer = getNoiseBuffer(ctx);
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'bandpass';
+    hp.frequency.setValueAtTime(2400 + Math.random() * 2400, now + dt);
+    hp.Q.setValueAtTime(4.0, now + dt);
+
+    const g = ctx.createGain();
+    const peak = 0.06 + Math.random() * 0.12;
+    g.gain.setValueAtTime(0.0001, now + dt);
+    g.gain.linearRampToValueAtTime(peak, now + dt + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.018 + Math.random() * 0.014);
+
+    crackleSrc.connect(hp);
+    hp.connect(g);
+    g.connect(ctx.destination);
+    crackleSrc.start(now + dt);
+    crackleSrc.stop(now + dt + 0.04);
+  }
+
+  // 3) 焚化尾声：一记温润青铜禅磬（1.95s 处响起，象征尘埃落定）
+  const chimeStart = now + 1.92;
+  [
+    { freq: 528, peak: 0.16, decay: 1.9 },
+    { freq: 1056, peak: 0.06, decay: 1.1 },
+  ].forEach(({ freq, peak, decay }) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, chimeStart);
+    g.gain.setValueAtTime(0.0001, chimeStart);
+    g.gain.linearRampToValueAtTime(peak, chimeStart + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, chimeStart + decay);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(chimeStart);
+    osc.stop(chimeStart + decay + 0.05);
+  });
+}
+
 /** 分院帽思考时的神秘星尘琶音 */
 export function playMagicWhisperSound(enabled: boolean) {
   if (!enabled) return;

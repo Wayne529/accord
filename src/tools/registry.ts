@@ -9,6 +9,7 @@ import { QuizHubTool } from './quiz/QuizHubTool';
 import { MuyuTool } from './muyu/MuyuTool';
 import { AnswersBookTool } from './answers/AnswersBookTool';
 import { BaziTool } from './bazi/BaziTool';
+import { StoicFurnaceTool } from './stoic/StoicFurnaceTool';
 
 /**
  * 「顺意 · Accord」一级导航注册表（固定 4 栏克制大类架构）：
@@ -86,6 +87,14 @@ export const TOOL_REGISTRY: ToolModule[] = [
     subtitle: '四柱排盘、大运流年与喜用详批',
     accent: 'gold',
     Component: BaziTool,
+  },
+  {
+    id: 'stoic',
+    name: '观心焚炉',
+    shortName: '焚炉',
+    subtitle: '斯多葛二分，焚化可控之外',
+    accent: 'vermilion',
+    Component: StoicFurnaceTool,
   },
   {
     id: 'quiz',
